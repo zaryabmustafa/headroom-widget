@@ -2,6 +2,7 @@
 
 mod api;
 mod codex;
+mod history;
 mod http;
 mod render;
 mod settings_ui;
@@ -13,7 +14,7 @@ use std::ptr::{null, null_mut};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Gdi::*;
-use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress, LoadLibraryW};
 use windows_sys::Win32::System::Com::{CoInitializeEx, CoTaskMemFree, COINIT_APARTMENTTHREADED};
 use windows_sys::Win32::System::Registry::*;
 use windows_sys::Win32::System::Threading::{CreateMutexW, GetCurrentThreadId};
@@ -21,7 +22,7 @@ use windows_sys::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToTzSpeci
 use windows_sys::Win32::Globalization::{GetDateFormatEx, GetTimeFormatEx, TIME_NOSECONDS};
 use windows_sys::Win32::UI::Controls::*;
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetDoubleClickTime, TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT};
 use windows_sys::Win32::UI::Shell::{
     SHBrowseForFolderW, SHGetPathFromIDListW, ShellExecuteW, BIF_NEWDIALOGSTYLE, BIF_RETURNONLYFSDIRS,
     BROWSEINFOW,
@@ -32,6 +33,8 @@ use windows_sys::core::w;
 const WM_APP_RESULT: u32 = WM_APP + 1;
 /// Sent by the settings window after it changes a setting.
 const WM_APP_RELOAD: u32 = WM_APP + 2;
+/// The Headroom window asks for fresh numbers now.
+const WM_APP_REFRESH: u32 = WM_APP + 4;
 /// A drive sample finished on its worker thread; lParam is a Box<Vec<Drive>>.
 const WM_APP_DRIVES: u32 = WM_APP + 3;
 const T_LAYOUT: usize = 1; // keeps the widget attached and positioned
@@ -42,6 +45,7 @@ const T_TICK: usize = 3; // refreshes tooltip countdowns
 const T_RAM: usize = 6; // samples memory use
 const RAM_EVERY_MS: u32 = 2000;
 const T_DRIVES: usize = 7; // samples disk space; disks fill slowly
+const T_CLICK: usize = 8; // on the widget: a single click, once no double-click follows
 const DRIVES_EVERY_MS: u32 = 60_000;
 /// Drives that fit in the section: one per group (the 5h / W / Fable slots).
 /// ponytail: more drives would need N groups per row in render.rs.
@@ -297,6 +301,7 @@ fn main() {
             (w!("HeadroomWidget"), Some(widget_proc as unsafe extern "system" fn(HWND, u32, WPARAM, LPARAM) -> LRESULT)),
         ] {
             let wc = WNDCLASSW {
+                style: CS_DBLCLKS,
                 lpfnWndProc: proc_,
                 hInstance: hinst,
                 lpszClassName: name,
@@ -481,6 +486,7 @@ fn on_result(res: FetchResult) {
                 a.prev = a.usage.filter(|_| roll).map(|old| (old, Instant::now()));
                 a.usage = Some(u);
                 a.last_ok = Some(now());
+                history::append(now(), a.kind as u8, &a.dir.to_string_lossy(), &a.label, &u);
                 a.error = None;
             }
             Err(e) => a.error = Some(e.message()),
@@ -929,7 +935,11 @@ fn update_tooltip() {
     }
     let mut t = wide(&text);
     let ti = tool_info(widget, t.as_mut_ptr());
-    unsafe { SendMessageW(tip, TTM_UPDATETIPTEXTW, 0, &ti as *const _ as LPARAM) };
+    unsafe {
+        // The tooltip follows Windows' dark mode too.
+        SetWindowTheme(tip, if system_dark() { w!("DarkMode_Explorer") } else { null() }, null());
+        SendMessageW(tip, TTM_UPDATETIPTEXTW, 0, &ti as *const _ as LPARAM);
+    }
 }
 
 /// Short tooltip: one block per provider (only the limits the widget shows),
@@ -1284,16 +1294,12 @@ fn open_url(url: &str) {
 unsafe fn show_menu() {
     let ctl = with(|s| s.ctl);
     let menu = CreatePopupMenu();
-    // Settings first, then the everyday actions next to Exit, closest to the
-    // taskbar where the menu opens.
     let tick = |id: usize| if setting_checked(id) == Some(true) { MF_STRING | MF_CHECKED } else { MF_STRING };
     // Show: quick on/off for each section. Everything else is in Settings.
     let show = CreatePopupMenu();
     for (i, name) in SECTION_NAMES.iter().enumerate() {
         AppendMenuW(show, tick(ID_SHOW_BASE + i), ID_SHOW_BASE + i, wide(name).as_ptr());
     }
-    AppendMenuW(menu, MF_POPUP, show as usize, w!("Show"));
-
     let accounts = CreatePopupMenu();
     AppendMenuW(accounts, MF_STRING, ID_ADD_ACCOUNT, w!("Add account…"));
     let labels = with(|s| s.accounts.iter().map(|a| a.label.clone()).collect::<Vec<_>>());
@@ -1306,15 +1312,21 @@ unsafe fn show_menu() {
         let text = wide(&format!("Remove {}", label.replace('&', "&&")));
         AppendMenuW(accounts, removable, ID_REMOVE_BASE + i, text.as_ptr());
     }
-    AppendMenuW(menu, MF_POPUP, accounts as usize, w!("Accounts"));
-    AppendMenuW(menu, MF_STRING, ID_SETTINGS, w!("Settings…"));
-    AppendMenuW(menu, MF_SEPARATOR, 0, null());
+    // Open first (bold, the double-click action), then Refresh; sections and accounts;
+    // the usage pages; Exit last, closest to the taskbar where the menu opens.
+    AppendMenuW(menu, MF_STRING, ID_SETTINGS, w!("Open Headroom\tDouble-click"));
+    SetMenuDefaultItem(menu, ID_SETTINGS as u32, 0);
     AppendMenuW(menu, MF_STRING, ID_REFRESH, w!("Refresh now"));
-    AppendMenuW(menu, MF_STRING, ID_OPEN, w!("Open Claude usage page"));
-    AppendMenuW(menu, MF_STRING, ID_OPEN_CODEX, w!("Open Codex usage page"));
+    AppendMenuW(menu, MF_SEPARATOR, 0, null());
+    AppendMenuW(menu, MF_POPUP, show as usize, w!("Show"));
+    AppendMenuW(menu, MF_POPUP, accounts as usize, w!("Accounts"));
+    AppendMenuW(menu, MF_SEPARATOR, 0, null());
+    AppendMenuW(menu, MF_STRING, ID_OPEN, w!("Claude usage page"));
+    AppendMenuW(menu, MF_STRING, ID_OPEN_CODEX, w!("Codex usage page"));
     AppendMenuW(menu, MF_SEPARATOR, 0, null());
     AppendMenuW(menu, MF_STRING, ID_EXIT, w!("Exit"));
     refresh_menu(menu);
+    theme_menus(system_dark());
     let mut pt = POINT { x: 0, y: 0 };
     GetCursorPos(&mut pt);
     SetForegroundWindow(ctl);
@@ -1366,6 +1378,22 @@ fn apply_setting(id: usize) -> bool {
 }
 
 /// Brings the ticks up to date.
+/// Dark or light popup menus, as Windows is set: uxtheme's SetPreferredAppMode (ordinal 135,
+/// ForceDark 2 / ForceLight 3) and FlushMenuThemes (136). Undocumented but stable since 1903;
+/// a missing export just leaves the light menus.
+unsafe fn theme_menus(dark: bool) {
+    let ux = LoadLibraryW(w!("uxtheme.dll"));
+    if ux.is_null() {
+        return;
+    }
+    if let (Some(set), Some(flush)) = (GetProcAddress(ux, 135 as _), GetProcAddress(ux, 136 as _)) {
+        let set: unsafe extern "system" fn(i32) -> i32 = std::mem::transmute(set);
+        let flush: unsafe extern "system" fn() = std::mem::transmute(flush);
+        set(if dark { 2 } else { 3 });
+        flush();
+    }
+}
+
 unsafe fn refresh_menu(menu: HMENU) {
     for i in 0..GetMenuItemCount(menu) {
         let sub = GetSubMenu(menu, i);
@@ -1496,6 +1524,10 @@ unsafe extern "system" fn ctl_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
             reload_settings();
             0
         }
+        WM_APP_REFRESH => {
+            start_fetch_all();
+            0
+        }
         WM_APP_RESULT => {
             let r = Box::from_raw(lp as *mut FetchResult);
             on_result(*r);
@@ -1530,6 +1562,13 @@ unsafe extern "system" fn ctl_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
     }
 }
 
+thread_local! {
+    /// Where the pending single click landed (its lParam).
+    static CLICK_AT: Cell<LPARAM> = const { Cell::new(0) };
+    /// The button-up that ends a double-click, which must not count as a click.
+    static CLICK_AFTER_DBL: Cell<bool> = const { Cell::new(false) };
+}
+
 unsafe extern "system" fn widget_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     match msg {
         WM_MOUSEACTIVATE => MA_NOACTIVATE as LRESULT,
@@ -1552,7 +1591,23 @@ unsafe extern "system" fn widget_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPAR
             0
         }
         WM_LBUTTONUP => {
+            // Wait out the double-click time: a double-click opens Headroom instead.
+            if !CLICK_AFTER_DBL.with(|c| c.replace(false)) {
+                CLICK_AT.with(|c| c.set(lp));
+                SetTimer(hwnd, T_CLICK, GetDoubleClickTime(), None);
+            }
+            0
+        }
+        WM_LBUTTONDBLCLK => {
+            KillTimer(hwnd, T_CLICK);
+            CLICK_AFTER_DBL.with(|c| c.set(true)); // its own button-up follows
+            open_settings();
+            0
+        }
+        WM_TIMER if wp == T_CLICK => {
+            KillTimer(hwnd, T_CLICK);
             // The section under the cursor: its usage page, Task Manager for RAM/CPU, This PC for drives.
+            let lp = CLICK_AT.with(|c| c.get());
             let (x, y) = ((lp & 0xFFFF) as i16 as i32, ((lp >> 16) & 0xFFFF) as i16 as i32);
             let at = if with(|s| s.rendered.as_ref().is_some_and(|k| k.vertical)) { y } else { x };
             match with(|s| s.sections.iter().find(|(end, _)| at < *end).map(|(_, p)| *p)) {

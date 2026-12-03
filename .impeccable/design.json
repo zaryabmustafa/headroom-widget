@@ -1,135 +1,771 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-16T00:00:00Z",
+  "generatedAt": "2026-12-03T11:24:17+00:00",
   "title": "Design System: Headroom",
   "extensions": {
     "colorMeta": {
-      "amber": { "role": "primary", "displayName": "Ember Amber", "canonical": "#F59E0B", "tonalRamp": ["#78350F", "#92400E", "#B45309", "#D97706", "#F59E0B", "#FBBF24", "#FCD34D", "#FEF3C7"] },
-      "amber-ink": { "role": "primary", "displayName": "Amber Ink", "canonical": "#1C1917", "tonalRamp": ["#0C0A09", "#1C1917", "#292524", "#44403C", "#57534E", "#78716C", "#A8A29E", "#E7E5E4"] },
-      "ground": { "role": "neutral", "displayName": "Charcoal Ground", "canonical": "#1C1917", "tonalRamp": ["#0C0A09", "#1C1917", "#292524", "#44403C", "#57534E", "#78716C", "#A8A29E", "#E7E5E4"] },
-      "deck": { "role": "neutral", "displayName": "Deck Black", "canonical": "#0F0D0C", "tonalRamp": ["#0C0A09", "#0F0D0C", "#1C1917", "#292524", "#44403C", "#57534E", "#A8A29E", "#E7E5E4"] },
-      "raised": { "role": "neutral", "displayName": "Raised Stone", "canonical": "#292524", "tonalRamp": ["#0C0A09", "#1C1917", "#292524", "#332E2B", "#44403C", "#57534E", "#A8A29E", "#E7E5E4"] },
-      "raised-hover": { "role": "neutral", "displayName": "Raised Stone, Lit", "canonical": "#332E2B", "tonalRamp": ["#0C0A09", "#1C1917", "#292524", "#332E2B", "#44403C", "#57534E", "#A8A29E", "#E7E5E4"] },
-      "hair": { "role": "neutral", "displayName": "Hairline", "canonical": "#3A3532", "tonalRamp": ["#0C0A09", "#1C1917", "#292524", "#3A3532", "#44403C", "#57534E", "#A8A29E", "#E7E5E4"] },
-      "edge": { "role": "neutral", "displayName": "Edge", "canonical": "rgb(87, 83, 78)", "tonalRamp": ["#0C0A09", "#1C1917", "#292524", "#44403C", "#57534E", "#78716C", "#A8A29E", "#E7E5E4"] },
-      "text": { "role": "neutral", "displayName": "Ceiling White", "canonical": "#FAFAF9", "tonalRamp": ["#1C1917", "#44403C", "#78716C", "#A8A29E", "#D6D3D1", "#E7E5E4", "#F5F5F4", "#FAFAF9"] },
-      "muted": { "role": "neutral", "displayName": "Ash", "canonical": "#A8A29E", "tonalRamp": ["#1C1917", "#44403C", "#57534E", "#78716C", "#A8A29E", "#D6D3D1", "#E7E5E4", "#FAFAF9"] },
-      "taskbar-dark": { "role": "neutral", "displayName": "Taskbar Dark", "canonical": "#202020", "tonalRamp": ["#0A0A0A", "#141414", "#202020", "#2B2B2B", "#3D3D3D", "#5C5C5C", "#9E9E9E", "#E0E0E0"] },
-      "taskbar-light": { "role": "neutral", "displayName": "Taskbar Light", "canonical": "#EEEEEE", "tonalRamp": ["#202020", "#3D3D3D", "#5C5C5C", "#9E9E9E", "#C8C8C8", "#E0E0E0", "#EEEEEE", "#F8F8F8"] }
+      "ground-light": {
+        "role": "neutral",
+        "displayName": "Ground (light)",
+        "canonical": "#F2F3EF",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#252523",
+          "#424240",
+          "#61625F",
+          "#82837F",
+          "#A5A5A2",
+          "#C9C9C7",
+          "#EEEFEC"
+        ]
+      },
+      "ground-dark": {
+        "role": "neutral",
+        "displayName": "Ground (dark)",
+        "canonical": "#121513",
+        "tonalRamp": [
+          "#0A0C0B",
+          "#242624",
+          "#404341",
+          "#5F6260",
+          "#7F8381",
+          "#A2A6A4",
+          "#C7CAC8",
+          "#EDEFED"
+        ]
+      },
+      "rail-light": {
+        "role": "neutral",
+        "displayName": "Rail (light)",
+        "canonical": "#E7EAE4",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#242623",
+          "#41433F",
+          "#60625E",
+          "#81837E",
+          "#A3A6A1",
+          "#C8CAC6",
+          "#EDEFEC"
+        ]
+      },
+      "rail-dark": {
+        "role": "neutral",
+        "displayName": "Rail (dark)",
+        "canonical": "#0C0F0D",
+        "tonalRamp": [
+          "#0A0C0B",
+          "#242624",
+          "#404341",
+          "#5F6260",
+          "#7F8381",
+          "#A2A6A3",
+          "#C7CAC8",
+          "#ECEFED"
+        ]
+      },
+      "raised-light": {
+        "role": "neutral",
+        "displayName": "Raised (light)",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "raised-dark": {
+        "role": "neutral",
+        "displayName": "Raised (dark)",
+        "canonical": "#191D1A",
+        "tonalRamp": [
+          "#0A0C0A",
+          "#232624",
+          "#404340",
+          "#5E625F",
+          "#7F8480",
+          "#A2A6A3",
+          "#C6CAC7",
+          "#ECEFED"
+        ]
+      },
+      "lit-light": {
+        "role": "neutral",
+        "displayName": "Lit (light)",
+        "canonical": "#EAEEE8",
+        "tonalRamp": [
+          "#0A0C0A",
+          "#242623",
+          "#40433F",
+          "#5F625E",
+          "#80847E",
+          "#A3A6A1",
+          "#C7CAC6",
+          "#EDEFEC"
+        ]
+      },
+      "lit-dark": {
+        "role": "neutral",
+        "displayName": "Lit (dark)",
+        "canonical": "#1F2420",
+        "tonalRamp": [
+          "#0A0C0A",
+          "#232623",
+          "#3F4340",
+          "#5E635F",
+          "#7E847F",
+          "#A1A7A2",
+          "#C6CBC7",
+          "#ECF0EC"
+        ]
+      },
+      "hair-light": {
+        "role": "neutral",
+        "displayName": "Hairline (light)",
+        "canonical": "#DCE0D9",
+        "tonalRamp": [
+          "#0A0C09",
+          "#242623",
+          "#40433F",
+          "#5F625D",
+          "#80847D",
+          "#A3A6A1",
+          "#C7CAC5",
+          "#EDEFEB"
+        ]
+      },
+      "hair-dark": {
+        "role": "neutral",
+        "displayName": "Hairline (dark)",
+        "canonical": "#252B27",
+        "tonalRamp": [
+          "#090C0A",
+          "#222624",
+          "#3F4340",
+          "#5D635F",
+          "#7D8480",
+          "#A0A7A2",
+          "#C5CBC7",
+          "#EBF0ED"
+        ]
+      },
+      "edge-light": {
+        "role": "neutral",
+        "displayName": "Edge (light)",
+        "canonical": "#C6CCC3",
+        "tonalRamp": [
+          "#0A0C09",
+          "#232622",
+          "#40433E",
+          "#5E635C",
+          "#7F847C",
+          "#A2A79F",
+          "#C6CBC4",
+          "#ECF0EA"
+        ]
+      },
+      "edge-dark": {
+        "role": "neutral",
+        "displayName": "Edge (dark)",
+        "canonical": "#37403A",
+        "tonalRamp": [
+          "#090C0A",
+          "#212623",
+          "#3D443F",
+          "#5B645E",
+          "#7B857E",
+          "#9FA8A2",
+          "#C4CBC6",
+          "#EAF0EC"
+        ]
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "Ink (light)",
+        "canonical": "#17201C",
+        "tonalRamp": [
+          "#080C0A",
+          "#212724",
+          "#3D4441",
+          "#5B645F",
+          "#7A8580",
+          "#9EA8A3",
+          "#C3CBC7",
+          "#E9F0ED"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)",
+        "canonical": "#E8ECE8",
+        "tonalRamp": [
+          "#0A0B0A",
+          "#242624",
+          "#404340",
+          "#5F625F",
+          "#808380",
+          "#A3A6A3",
+          "#C7CAC7",
+          "#EDEFED"
+        ]
+      },
+      "soft-light": {
+        "role": "neutral",
+        "displayName": "Soft (light)",
+        "canonical": "#3D4A44",
+        "tonalRamp": [
+          "#080C0A",
+          "#202724",
+          "#3B4540",
+          "#59645F",
+          "#788680",
+          "#9CA9A2",
+          "#C1CCC7",
+          "#E8F1ED"
+        ]
+      },
+      "soft-dark": {
+        "role": "neutral",
+        "displayName": "Soft (dark)",
+        "canonical": "#BCC5BF",
+        "tonalRamp": [
+          "#090C0A",
+          "#222623",
+          "#3E4440",
+          "#5C635F",
+          "#7C857F",
+          "#A0A7A2",
+          "#C4CBC7",
+          "#EBF0EC"
+        ]
+      },
+      "muted-light": {
+        "role": "neutral",
+        "displayName": "Muted (light)",
+        "canonical": "#5F6D66",
+        "tonalRamp": [
+          "#080C0A",
+          "#202723",
+          "#3B4540",
+          "#58655E",
+          "#78867F",
+          "#9CA9A2",
+          "#C1CCC7",
+          "#E8F1EC"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Muted (dark)",
+        "canonical": "#8E9A93",
+        "tonalRamp": [
+          "#080C0A",
+          "#212723",
+          "#3C4440",
+          "#5A645E",
+          "#7A867F",
+          "#9EA8A2",
+          "#C3CCC6",
+          "#E9F1EC"
+        ]
+      },
+      "faint-light": {
+        "role": "neutral",
+        "displayName": "Faint (light)",
+        "canonical": "#6E7A74",
+        "tonalRamp": [
+          "#080C0A",
+          "#212724",
+          "#3C4440",
+          "#5A645F",
+          "#7A8680",
+          "#9DA8A3",
+          "#C2CCC7",
+          "#E9F1ED"
+        ]
+      },
+      "faint-dark": {
+        "role": "neutral",
+        "displayName": "Faint (dark)",
+        "canonical": "#7C8882",
+        "tonalRamp": [
+          "#080C0A",
+          "#212723",
+          "#3C4440",
+          "#5A645E",
+          "#7A867F",
+          "#9DA8A2",
+          "#C2CCC6",
+          "#E9F1EC"
+        ]
+      },
+      "moss": {
+        "role": "primary",
+        "displayName": "Moss",
+        "canonical": "#2F7A63",
+        "tonalRamp": [
+          "#001009",
+          "#022D21",
+          "#184C3D",
+          "#306F5B",
+          "#4A927B",
+          "#77B49E",
+          "#A3D6C3",
+          "#CFFAE9"
+        ]
+      },
+      "mint": {
+        "role": "primary",
+        "displayName": "Mint",
+        "canonical": "#5DB898",
+        "tonalRamp": [
+          "#001107",
+          "#002E1F",
+          "#054E3A",
+          "#1F7158",
+          "#399577",
+          "#6CB79B",
+          "#9AD9C0",
+          "#C9FCE7"
+        ]
+      },
+      "on-accent-light": {
+        "role": "neutral",
+        "displayName": "On Accent (light)",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "on-accent-dark": {
+        "role": "neutral",
+        "displayName": "On Accent (dark)",
+        "canonical": "#121513",
+        "tonalRamp": [
+          "#0A0C0B",
+          "#242624",
+          "#404341",
+          "#5F6260",
+          "#7F8381",
+          "#A2A6A4",
+          "#C7CAC8",
+          "#EDEFED"
+        ]
+      },
+      "warn-light": {
+        "role": "secondary",
+        "displayName": "Burnt Amber (warn, light)",
+        "canonical": "#9A6100",
+        "tonalRamp": [
+          "#1B0400",
+          "#3D1B00",
+          "#633600",
+          "#8B5200",
+          "#B47101",
+          "#D3974F",
+          "#F3BE83",
+          "#FFE6B6"
+        ]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Amber (warn, dark)",
+        "canonical": "#E0A33E",
+        "tonalRamp": [
+          "#190500",
+          "#3B1D00",
+          "#5F3800",
+          "#865600",
+          "#AF7500",
+          "#CE9B4A",
+          "#EEC17F",
+          "#FFE8B3"
+        ]
+      },
+      "crit-light": {
+        "role": "secondary",
+        "displayName": "Signal Red (crit, light)",
+        "canonical": "#C8381F",
+        "tonalRamp": [
+          "#260000",
+          "#4E0000",
+          "#7A1605",
+          "#AA301B",
+          "#DA4B32",
+          "#F87B63",
+          "#FFA791",
+          "#FFD4C0"
+        ]
+      },
+      "crit-dark": {
+        "role": "secondary",
+        "displayName": "Signal Red (crit, dark)",
+        "canonical": "#E5533D",
+        "tonalRamp": [
+          "#260000",
+          "#4E0000",
+          "#7B1608",
+          "#AA2F1E",
+          "#DA4A35",
+          "#F87A64",
+          "#FFA793",
+          "#FFD3C1"
+        ]
+      },
+      "contour-light": {
+        "role": "neutral",
+        "displayName": "Contour (light)",
+        "canonical": "#E3E7E0",
+        "tonalRamp": [
+          "#0A0C09",
+          "#242623",
+          "#40433F",
+          "#5F625D",
+          "#80847D",
+          "#A3A6A1",
+          "#C7CAC5",
+          "#EDEFEB"
+        ]
+      },
+      "contour-dark": {
+        "role": "neutral",
+        "displayName": "Contour (dark)",
+        "canonical": "#1A201C",
+        "tonalRamp": [
+          "#090C0A",
+          "#222624",
+          "#3E4340",
+          "#5D635F",
+          "#7D847F",
+          "#A0A7A2",
+          "#C5CBC7",
+          "#EBF0EC"
+        ]
+      },
+      "wash-light": {
+        "role": "neutral",
+        "displayName": "Wash (light)",
+        "canonical": "#0000000A",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "wash-dark": {
+        "role": "neutral",
+        "displayName": "Wash (dark)",
+        "canonical": "#FFFFFF0A",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "clay": {
+        "role": "tertiary",
+        "displayName": "Clay (Claude mark only)",
+        "canonical": "#D97757",
+        "tonalRamp": [
+          "#1F0000",
+          "#431303",
+          "#6B2C16",
+          "#96462C",
+          "#C26344",
+          "#E18C70",
+          "#FFB49C",
+          "#FFDEC9"
+        ]
+      },
+      "mark-edge": {
+        "role": "neutral",
+        "displayName": "Mark Edge",
+        "canonical": "#2C3530",
+        "tonalRamp": [
+          "#090C0A",
+          "#212624",
+          "#3D4440",
+          "#5B645F",
+          "#7B857F",
+          "#9EA8A2",
+          "#C3CBC7",
+          "#EAF0EC"
+        ]
+      },
+      "mark-moss": {
+        "role": "neutral",
+        "displayName": "Mark Moss (bottom level)",
+        "canonical": "#3E8A70",
+        "tonalRamp": [
+          "#001008",
+          "#012D20",
+          "#174D3C",
+          "#2E6F59",
+          "#489379",
+          "#76B49C",
+          "#A2D7C2",
+          "#CEFAE8"
+        ]
+      },
+      "taskbar-light": {
+        "role": "neutral",
+        "displayName": "Taskbar (light)",
+        "canonical": "#EEEEEE",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "taskbar-dark": {
+        "role": "neutral",
+        "displayName": "Taskbar (dark)",
+        "canonical": "#202020",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Section page titles only (Segoe UI Variable Display)." },
-      "wordmark": { "displayName": "Wordmark", "purpose": "\"Headroom\" beside the Logo in the rail; used once." },
-      "title": { "displayName": "Title", "purpose": "Group headings, chip and style-tile labels, selected rail name." },
-      "body": { "displayName": "Body", "purpose": "Field and detail labels, rail names." },
-      "control": { "displayName": "Control", "purpose": "Segment labels (600 when picked), rail live values, page descriptions." },
-      "caption": { "displayName": "Caption", "purpose": "Notes, chip details, preview hint, ghost-slot labels, footer." }
+      "page-title": {
+        "displayName": "Page Title",
+        "purpose": "Page head, one per page."
+      },
+      "figure-large": {
+        "displayName": "Figure Large",
+        "purpose": "Limit value on a provider or This PC page."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Limit value in an Overview row."
+      },
+      "figure-small": {
+        "displayName": "Figure Small",
+        "purpose": "Meter value in the This PC strip."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "\"Headroom\" beside the mark in the rail."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Provider name; a limit name on its page."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Group titles, block headings, section names."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Row and rail labels (600 when selected)."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons, links, segments, checks, rail values, reset lines."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Notes, axes, reset times, the unofficial line."
+      }
     },
     "shadows": [],
-    "overlays": [
-      { "name": "rail-hover", "value": "#FFFFFF0A", "purpose": "Hover wash on an unselected rail row." },
-      { "name": "preview-hover", "value": "#FFFFFF14", "purpose": "Hover wash on a section or ghost slot in the taskbar-coloured preview." },
-      { "name": "ghost-divider", "value": "#FFFFFF26", "purpose": "1x20px divider at the left of each hidden-section slot." },
-      { "name": "off-section-dim", "value": "opacity 0.7", "purpose": "Chips, Style and Details groups of a hidden section." }
-    ],
-    "focus": { "value": "2px solid #F59E0B, 3px outside, radius = element radius + 3px", "purpose": "Keyboard focus on every Pressable." },
+    "focus": {
+      "value": "2px solid accent (#2F7A63 light / #5DB898 dark), 3px outside, radius = element radius + 3px",
+      "purpose": "Keyboard focus on every Pressable."
+    },
     "motion": [
-      { "name": "ceiling-slide", "value": "180ms ease-out (x, width, opacity)", "purpose": "The amber ceiling bar moving to the edited section in the preview." },
-      { "name": "select-fade", "value": "150ms ease-out (opacity)", "purpose": "Ceiling bar on a picked segment or style tile." },
-      { "name": "switch-knob", "value": "150ms ease-out (x)", "purpose": "Toggle knob travel." }
+      {
+        "name": "toggle-knob",
+        "value": "x 120ms ease-out",
+        "purpose": "Toggle knob travel."
+      },
+      {
+        "name": "edit-bar",
+        "value": "x, width 160ms ease-out",
+        "purpose": "Bar over the section being edited in the Taskbar preview."
+      }
     ],
-    "window": { "preferred": "980x820", "minimum": "900x600", "rail": "220px", "previewZoomMax": 1.5, "previewZoomMin": 0.6, "previewRoom": "600px", "ghostSlot": "74px" }
+    "graph": {
+      "viewbox": "1000 x 100, y = 100 - percent",
+      "bands": {
+        "normal": "below 75%: accent stroke 1.5px, fill gradient accent 34% to 6%",
+        "warn": "75-95%: warn stroke, fill 30%",
+        "crit": "95%+: crit stroke, fill 35%"
+      },
+      "ceiling": "1px ink 55%, dash 3px 3px",
+      "contour75": "1px warn 28%",
+      "pin": "8px raised dot, 1.5px ink ring, 1px ink 30% stem",
+      "resetFlag": "9x8 faint pennant on 1px faint post",
+      "rowHeight": "96px (graph flexes)",
+      "pageGraphHeight": "120px"
+    },
+    "contours": {
+      "rings": 11,
+      "spacing": "26 units",
+      "box": "620px, anchored right - 470px, top - 170px",
+      "stroke": "1px contour"
+    },
+    "window": {
+      "preferred": "1100x760",
+      "minimum": "920x600",
+      "rail": "216px",
+      "pagePadding": "26px 32px 28px",
+      "previewZoomMax": 1.5,
+      "previewRoom": "680px",
+      "titleBar": "DWM caption tinted to rail"
+    }
   },
   "components": [
     {
-      "name": "Switch",
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Quiet framed button with a Lucide glyph; ghost variant has no frame.",
+      "html": "<div class=\"ds-row\"><button class=\"ds-btn\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\"><path d=\"M 15 3 L 21 3 L 21 9 M 10 14 L 21 3 M 18 13 L 18 19 Q 18 21 16 21 L 5 21 Q 3 21 3 19 L 3 8 Q 3 6 5 6 L 11 6\"/></svg>Usage page</button><button class=\"ds-btn ds-ghost\">Refresh</button></div>",
+      "css": ".ds-row{display:flex;gap:12px;background:#121513;padding:16px;} .ds-btn{font-family:\"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 10px;border-radius:6px;background:#191D1A;border:1px solid #37403A;color:#E8ECE8;font-size:12px;cursor:pointer;} .ds-btn svg{fill:none;stroke:#BCC5BF;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;} .ds-btn:hover{background:#1F2420;} .ds-ghost{background:transparent;border-color:transparent;} .ds-btn:focus-visible{outline:2px solid #5DB898;outline-offset:3px;}"
+    },
+    {
+      "name": "Toggle",
       "kind": "custom",
       "refersTo": "toggle-on",
-      "description": "On/off control in a Field row; amber track when on.",
-      "html": "<div class=\"ds-switch-row\"><button class=\"ds-switch\" role=\"switch\" aria-checked=\"false\"><span></span></button><button class=\"ds-switch on\" role=\"switch\" aria-checked=\"true\"><span></span></button></div>",
-      "css": ".ds-switch-row { display: flex; gap: 16px; background: #1C1917; padding: 16px; } .ds-switch { position: relative; width: 42px; height: 22px; border: none; border-radius: 11px; background: #3A3532; cursor: pointer; padding: 0; } .ds-switch span { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 8px; background: #FAFAF9; transition: left 150ms ease-out; } .ds-switch:hover { background: #57534E; } .ds-switch.on { background: #F59E0B; } .ds-switch.on span { left: 23px; background: #1C1917; } .ds-switch:focus-visible { outline: 2px solid #F59E0B; outline-offset: 3px; }"
+      "description": "40x20 pill switch; accent track when on, knob slides 120ms.",
+      "html": "<div class=\"ds-row\"><button class=\"ds-tg\" role=\"switch\" aria-checked=\"false\"><span></span></button><button class=\"ds-tg on\" role=\"switch\" aria-checked=\"true\"><span></span></button></div>",
+      "css": ".ds-row{display:flex;gap:16px;background:#191D1A;padding:16px;} .ds-tg{position:relative;width:40px;height:20px;border-radius:10px;background:#252B27;border:1px solid #37403A;padding:0;cursor:pointer;} .ds-tg:hover{background:#37403A;} .ds-tg span{position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:6px;background:#BCC5BF;transition:left 120ms ease-out;} .ds-tg.on{background:#5DB898;border-color:#5DB898;} .ds-tg.on span{left:23px;background:#121513;} .ds-tg:focus-visible{outline:2px solid #5DB898;outline-offset:3px;}"
     },
     {
       "name": "Segmented control",
-      "kind": "custom",
-      "refersTo": "segmented",
-      "description": "Every one-of-several choice; the picked option wears the amber ceiling bar.",
-      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-opt picked\">Remaining</button><button class=\"ds-seg-opt\">Used</button></div>",
-      "css": ".ds-seg { display: flex; gap: 2px; height: 36px; padding: 3px; box-sizing: border-box; background: #0F0D0C; border: 1px solid #3A3532; border-radius: 7px; width: 260px; font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif; } .ds-seg-opt { position: relative; flex: 1; min-width: 52px; border: none; border-radius: 5px; background: transparent; color: #A8A29E; font: 400 12px inherit; font-family: inherit; cursor: pointer; } .ds-seg-opt:hover { background: #292524; } .ds-seg-opt.picked { background: #332E2B; color: #FAFAF9; font-weight: 600; } .ds-seg-opt.picked::before { content: ''; position: absolute; left: 10px; right: 10px; top: 2px; height: 2px; border-radius: 1px; background: #F59E0B; } .ds-seg-opt:focus-visible { outline: 2px solid #F59E0B; outline-offset: 3px; }"
-    },
-    {
-      "name": "Chip toggle",
       "kind": "chip",
-      "refersTo": "chip-toggle",
-      "description": "A tick that reads as a card: what a section shows (a limit, a drive).",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-chip on\"><span class=\"ds-tick\"><svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\"><path d=\"M 2 6.5 L 5 9.5 L 10.5 3\" fill=\"none\" stroke=\"#1C1917\" stroke-width=\"2\"/></svg></span><span class=\"ds-chip-text\"><b>5-hour</b><small>Session limit</small></span></button><button class=\"ds-chip\"><span class=\"ds-tick\"></span><span class=\"ds-chip-text\"><b>Fable</b><small>Model limit</small></span></button></div>",
-      "css": ".ds-chips { display: flex; gap: 8px; background: #1C1917; padding: 16px; font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif; } .ds-chip { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 132px; height: 54px; padding: 0 16px 0 12px; background: #292524; border: 1px solid #3A3532; border-radius: 8px; cursor: pointer; text-align: left; font-family: inherit; } .ds-chip:hover { background: #332E2B; } .ds-chip.on { border-color: #57534E; } .ds-chip:focus-visible { outline: 2px solid #F59E0B; outline-offset: 3px; } .ds-tick { display: grid; place-items: center; width: 18px; height: 18px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid #A8A29E; } .ds-chip.on .ds-tick { background: #F59E0B; border: none; } .ds-chip-text { display: flex; flex-direction: column; gap: 1px; } .ds-chip-text b { font-size: 13px; font-weight: 600; color: #A8A29E; } .ds-chip.on .ds-chip-text b { color: #FAFAF9; } .ds-chip-text small { font-size: 11px; color: #A8A29E; }"
+      "refersTo": "segmented",
+      "description": "Mutually exclusive choices in a rail-coloured well; the picked one is raised.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"false\">Small</button><button role=\"radio\" aria-checked=\"true\" class=\"on\">Medium</button><button role=\"radio\" aria-checked=\"false\">Large</button></div>",
+      "css": ".ds-seg{font-family:\"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;display:inline-flex;gap:2px;padding:2px;height:32px;box-sizing:border-box;border-radius:7px;background:#0C0F0D;border:1px solid #252B27;} .ds-seg button{min-width:52px;padding:0 10px;border-radius:5px;border:1px solid transparent;background:transparent;color:#8E9A93;font-size:12px;cursor:pointer;font-family:inherit;} .ds-seg button:hover{background:#FFFFFF0A;} .ds-seg button.on{background:#191D1A;border-color:#37403A;color:#E8ECE8;font-weight:600;} .ds-seg button:focus-visible{outline:2px solid #5DB898;outline-offset:3px;}"
     },
     {
-      "name": "Field row",
-      "kind": "card",
-      "refersTo": "field",
-      "description": "A setting across the page: label and note left, control right.",
-      "html": "<div class=\"ds-field\"><div><div class=\"ds-field-label\">Start with Windows</div><div class=\"ds-field-note\">Launch Headroom when you sign in.</div></div><span class=\"ds-field-ctl\"></span></div>",
-      "css": ".ds-field { display: flex; align-items: center; gap: 20px; min-height: 54px; box-sizing: border-box; padding: 9px 12px 9px 16px; background: #292524; border: 1px solid #3A3532; border-radius: 8px; font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif; } .ds-field > div { flex: 1; } .ds-field-label { font-size: 13px; color: #FAFAF9; } .ds-field-note { font-size: 11px; color: #A8A29E; margin-top: 1px; } .ds-field-ctl { width: 42px; height: 22px; border-radius: 11px; background: #F59E0B; }"
+      "name": "Check",
+      "kind": "chip",
+      "refersTo": "check-on",
+      "description": "A tick for what a section shows (a limit, a drive).",
+      "html": "<div class=\"ds-row\"><button class=\"ds-ck on\" role=\"checkbox\" aria-checked=\"true\"><i><svg viewBox=\"0 0 12 12\" width=\"11\" height=\"11\"><path d=\"M 2 6.5 L 5 9.5 L 10.5 3\"/></svg></i>Weekly</button><button class=\"ds-ck\" role=\"checkbox\" aria-checked=\"false\"><i></i>Fable</button></div>",
+      "css": ".ds-row{display:flex;gap:8px;background:#191D1A;padding:16px;} .ds-ck{font-family:\"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 8px;border-radius:6px;background:transparent;border:1px solid #252B27;color:#8E9A93;font-size:12px;cursor:pointer;} .ds-ck i{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;box-sizing:border-box;border-radius:3px;border:1.5px solid #7C8882;} .ds-ck.on{background:#191D1A;border-color:#37403A;color:#E8ECE8;} .ds-ck.on i{background:#5DB898;border:none;} .ds-ck svg{fill:none;stroke:#121513;stroke-width:2;} .ds-ck:hover{background:#1F2420;} .ds-ck:focus-visible{outline:2px solid #5DB898;outline-offset:3px;}"
     },
     {
       "name": "Rail item",
       "kind": "nav",
-      "refersTo": "rail-item",
-      "description": "Section navigation in the 220px deck-coloured rail, with a live value.",
-      "html": "<nav class=\"ds-rail\"><button class=\"ds-rail-item sel\"><span class=\"ds-rail-mark\"></span><span class=\"ds-rail-name\">Claude</span><span class=\"ds-rail-val\">42%</span></button><button class=\"ds-rail-item\"><span class=\"ds-rail-mark\"></span><span class=\"ds-rail-name\">RAM</span><span class=\"ds-rail-val\">61%</span></button><button class=\"ds-rail-item off\"><span class=\"ds-rail-mark\"></span><span class=\"ds-rail-name\">CPU</span><span class=\"ds-rail-val\">Off</span></button></nav>",
-      "css": ".ds-rail { display: flex; flex-direction: column; gap: 2px; width: 220px; box-sizing: border-box; padding: 14px; background: #0F0D0C; font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif; } .ds-rail-item { display: flex; align-items: center; gap: 11px; height: 38px; padding: 0 12px 0 10px; border: none; border-radius: 7px; background: transparent; cursor: pointer; font-family: inherit; } .ds-rail-item:hover { background: #FFFFFF0A; } .ds-rail-item.sel { background: #292524; } .ds-rail-item:focus-visible { outline: 2px solid #F59E0B; outline-offset: 3px; } .ds-rail-mark { width: 18px; height: 18px; border-radius: 4px; background: #FAFAF9; } .ds-rail-item.sel .ds-rail-mark { background: #F59E0B; } .ds-rail-item.off .ds-rail-mark { background: #A8A29E; } .ds-rail-name { flex: 1; text-align: left; font-size: 13px; color: #FAFAF9; } .ds-rail-item.sel .ds-rail-name { font-weight: 600; } .ds-rail-item.off .ds-rail-name { color: #A8A29E; } .ds-rail-val { font-size: 12px; color: #A8A29E; }"
+      "refersTo": "rail-item-selected",
+      "description": "Navigation row in the 216px rail, with a live value coloured by level.",
+      "html": "<nav class=\"ds-rail\"><a class=\"sel\">Overview</a><a>Claude Code<b class=\"warn\">78%</b></a><a>Codex<b>31%</b></a></nav>",
+      "css": ".ds-rail{font-family:\"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;display:flex;flex-direction:column;gap:2px;width:216px;box-sizing:border-box;padding:10px;background:#0C0F0D;} .ds-rail a{position:relative;display:flex;align-items:center;height:36px;padding:0 10px;border-radius:6px;color:#BCC5BF;font-size:13px;cursor:pointer;} .ds-rail a:hover{background:#FFFFFF0A;} .ds-rail a.sel{background:#191D1A;color:#E8ECE8;font-weight:600;} .ds-rail a.sel::before{content:\"\";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:1px;background:#5DB898;} .ds-rail b{margin-left:auto;font-weight:400;font-size:12px;color:#8E9A93;} .ds-rail b.warn{color:#E0A33E;}"
     },
     {
-      "name": "Style tile",
-      "kind": "custom",
-      "refersTo": "style-tile",
-      "description": "One style shown as the section rendered that way; picked tile wears the amber ceiling bar.",
-      "html": "<div class=\"ds-tiles\"><button class=\"ds-tile sel\"><span class=\"ds-tile-art\">42% 78%</span><b>Numbers</b><small>Compact and easiest to read.</small></button><button class=\"ds-tile\"><span class=\"ds-tile-art\">&#9711; 42%</span><b>Rings</b><small>A ring beside each number.</small></button></div>",
-      "css": ".ds-tiles { display: flex; gap: 12px; background: #1C1917; padding: 16px; font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif; } .ds-tile { position: relative; flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 14px 12px 12px; background: #292524; border: 1px solid #3A3532; border-radius: 10px; cursor: pointer; text-align: left; font-family: inherit; } .ds-tile:hover, .ds-tile.sel { background: #332E2B; } .ds-tile.sel { border-color: #57534E; } .ds-tile.sel::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; height: 3px; border-radius: 1.5px; background: #F59E0B; } .ds-tile:focus-visible { outline: 2px solid #F59E0B; outline-offset: 3px; } .ds-tile-art { display: grid; place-items: center; height: 76px; margin-bottom: 8px; border-radius: 6px; background: #202020; color: #FFFFFF; font-size: 14px; } .ds-tile b { font-size: 13px; font-weight: 600; color: #FAFAF9; } .ds-tile small { font-size: 11px; color: #A8A29E; }"
+      "name": "Setting row in a group",
+      "kind": "card",
+      "refersTo": "setting-row",
+      "description": "Raised group with a title strip and hairline-divided rows; label left, control right.",
+      "html": "<section class=\"ds-grp\"><h4>Updates</h4><div class=\"ds-r\"><div><span>Start with Windows</span><small>Launch Headroom when you sign in.</small></div><button class=\"ds-tg on\"><span></span></button></div></section>",
+      "css": ".ds-grp{font-family:\"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;background:#191D1A;border:1px solid #252B27;border-radius:10px;overflow:hidden;width:520px;} .ds-grp h4{margin:0;height:42px;line-height:42px;padding-left:18px;font-size:13px;font-weight:600;color:#E8ECE8;border-bottom:1px solid #252B27;} .ds-r{display:flex;align-items:center;gap:20px;min-height:52px;padding:8px 14px 8px 18px;box-sizing:border-box;} .ds-r div{flex:1;display:flex;flex-direction:column;gap:1px;} .ds-r span{font-size:13px;color:#E8ECE8;} .ds-r small{font-size:11px;color:#8E9A93;} .ds-tg{position:relative;width:40px;height:20px;border-radius:10px;background:#5DB898;border:1px solid #5DB898;padding:0;} .ds-tg span{position:absolute;top:3px;left:23px;width:12px;height:12px;border-radius:6px;background:#121513;}"
     },
     {
-      "name": "Preview strip",
+      "name": "Limit profile row",
       "kind": "custom",
-      "description": "The live widget on the user's taskbar colour; the edited section wears a sliding amber ceiling bar; hidden sections wait as dimmed + slots.",
-      "html": "<div class=\"ds-deck\"><div class=\"ds-strip\"><span class=\"ds-spot sel\">Claude 42%</span><span class=\"ds-spot\">RAM 61%</span><span class=\"ds-ghost\">+ CPU</span></div></div>",
-      "css": ".ds-deck { display: flex; justify-content: center; padding: 38px 16px; background: #0F0D0C; font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif; } .ds-strip { display: flex; align-items: center; gap: 4px; padding: 10px 12px; border-radius: 10px; background: #202020; } .ds-spot { position: relative; padding: 14px 12px; border-radius: 6px; color: #FFFFFF; font-size: 14px; cursor: pointer; } .ds-spot:hover:not(.sel), .ds-ghost:hover { background: #FFFFFF14; } .ds-spot.sel::before { content: ''; position: absolute; left: 8px; right: 8px; top: -4px; height: 3px; border-radius: 1.5px; background: #F59E0B; transition: left 180ms ease-out, right 180ms ease-out; } .ds-ghost { width: 70px; padding: 14px 0; text-align: center; border-left: 1px solid #FFFFFF26; border-radius: 6px; color: #A8A29E; font-size: 11px; cursor: pointer; }"
+      "refersTo": "limit-row",
+      "description": "Signature: terrain under a dashed ceiling, now pin, reset flag, level-coloured figure.",
+      "html": "<div class=\"ds-lim\"><div class=\"n\"><span>Weekly</span><small>7 d window</small></div><svg viewBox=\"0 0 300 66\" preserveAspectRatio=\"none\"><line x1=\"0\" y1=\"16.5\" x2=\"300\" y2=\"16.5\" stroke=\"#E0A33E\" stroke-opacity=\".28\"/><line x1=\"0\" y1=\"65.5\" x2=\"300\" y2=\"65.5\" stroke=\"#252B27\"/><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5DB898\" stop-opacity=\".34\"/><stop offset=\"1\" stop-color=\"#5DB898\" stop-opacity=\".06\"/></linearGradient></defs><path d=\"M0 66 Q120 60 220 33 L220 66 Z\" fill=\"url(#g)\"/><path d=\"M0 66 Q120 60 220 33\" fill=\"none\" stroke=\"#5DB898\" stroke-width=\"1.5\"/><path d=\"M220 16.5 Q232 15 240 14.5 L240 66 L220 66 Z\" fill=\"#E0A33E\" fill-opacity=\".3\"/><line x1=\"0\" y1=\"0.5\" x2=\"300\" y2=\"0.5\" stroke=\"#E8ECE8\" stroke-opacity=\".55\" stroke-dasharray=\"3 3\"/><line x1=\"240\" y1=\"14.5\" x2=\"240\" y2=\"66\" stroke=\"#E8ECE8\" stroke-opacity=\".3\"/><circle cx=\"240\" cy=\"14.5\" r=\"3.25\" fill=\"#191D1A\" stroke=\"#E8ECE8\" stroke-width=\"1.5\"/><line x1=\"299.5\" y1=\"0\" x2=\"299.5\" y2=\"66\" stroke=\"#7C8882\"/><path d=\"M300 0 L291 0 L294 4 L291 8 L300 8 Z\" fill=\"#7C8882\"/></svg><div class=\"v\"><b>78%</b><small>resets Sat 11:04 AM</small></div></div>",
+      "css": ".ds-lim{font-family:\"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;display:flex;align-items:center;gap:16px;height:96px;padding:16px 18px 14px;box-sizing:border-box;background:#191D1A;width:560px;} .ds-lim .n{width:66px;display:flex;flex-direction:column;} .ds-lim .n span{font-size:13px;color:#BCC5BF;} .ds-lim .n small{font-size:11px;color:#7C8882;} .ds-lim svg{flex:1;height:66px;} .ds-lim .v{width:104px;text-align:right;display:flex;flex-direction:column;gap:5px;} .ds-lim b{font-family:\"Segoe UI Variable Display\",\"Segoe UI\",sans-serif;font-size:26px;font-weight:600;color:#E0A33E;} .ds-lim .v small{font-size:11px;color:#8E9A93;}"
+    },
+    {
+      "name": "Meter",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "One cell of the This PC strip: figure, unit, level-coloured track.",
+      "html": "<div class=\"ds-m\"><span>Memory</span><p><b>78</b><i>%</i></p><div class=\"t\"><div style=\"width:78%\"></div></div><small>24.8 of 32 GB in use</small></div>",
+      "css": ".ds-m{font-family:\"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;display:flex;flex-direction:column;gap:4px;width:260px;padding:14px 18px;background:#191D1A;border:1px solid #252B27;border-radius:10px;} .ds-m span{font-size:12px;color:#BCC5BF;} .ds-m p{margin:0;display:flex;align-items:baseline;gap:4px;} .ds-m b{font-family:\"Segoe UI Variable Display\",\"Segoe UI\",sans-serif;font-size:22px;font-weight:600;color:#E0A33E;} .ds-m i{font-style:normal;font-size:12px;color:#8E9A93;} .ds-m .t{height:4px;margin:3px 0;border-radius:2px;background:#252B27;} .ds-m .t div{height:4px;border-radius:2px;background:#E0A33E;} .ds-m small{font-size:11px;color:#8E9A93;}"
     }
   ],
   "narrative": {
-    "northStar": "The Widget, Enlarged",
-    "overview": "The settings window is the taskbar widget blown up and laid open. A live replica of the user's own taskbar sits in a dark deck at the top; it is both the preview and the navigation. Every choice below it is shown as the render it produces, not described in a checkbox list. The world is Ember, the same charcoal-and-amber palette as the Headroom mark: warm near-black stone surfaces in three depths, one off-white for text, and amber reserved for \"this one\" and \"on\".\n\nDensity is moderate desktop-tool density: 13px body, 54px rows, 8px card corners, one font family. Depth comes from tonal steps of the stone ramp and 1px hairlines, never shadows. The mark's ceiling bar (a thin amber rule) is the system's single signature: it sits over whatever is selected, in the preview, on a style tile, on a segment.\n\nThe window refuses the category default of a grey sidebar over stacked checkbox pages, and it refuses the generic Windows dialog look: even the title bar is painted charcoal.",
+    "northStar": "The Relief Map",
+    "overview": "**Creative North Star: \"The Relief Map\"**\n\nEvery limit is terrain climbing toward a ceiling. Usage is drawn as an elevation profile across the limit's own window (5 hours, 7 days, 30 minutes for RAM and CPU) under a dashed 100% line, so the empty band you see between the terrain and the ceiling is the headroom. The window is a paper map of that terrain: a quiet green-grey ground with faint contour rings in the top-right corner, framed white (or deep green-black) panels laid on it, and figures set large beside each profile. It refuses the dark dashboard of same-size metric cards with progress bars.\n\nThe palette is Paper, in a light and a dark pair that follow Windows (`Theme.dark`, set from the system theme; the title bar is painted to match the rail). One accent, moss on light and mint on dark, marks selection, \"on\" and normal terrain. Amber and red are hypsometric tints, not decoration: they appear only where a value has crossed 75% or 95%. Claude's clay appears only on Claude's own mark.\n\nDensity is a desktop tool's: 13px body, 52px setting rows, 96px limit rows, 10px panel corners, one family (Segoe UI Variable, Display cut for titles and figures). Depth is tonal: ground, rail and raised are separate steps of the same green-grey, divided by 1px hairlines. There are no shadows.",
     "keyCharacteristics": [
-      "One live preview that doubles as navigation.",
-      "Three stone depths (deck, ground, raised) separated by hairlines; flat, no shadows.",
-      "Amber only for selection and on-states, shown as a ceiling bar, a filled tick or a filled switch.",
-      "Choices are rendered, not described: style tiles carry the real section art.",
-      "One family, Segoe UI Variable, Display cut for page titles only."
+      "Limits drawn as profiles under a dashed ceiling, with a \"now\" pin and a reset flag.",
+      "Paper palette in light and dark pairs; one accent; amber and red only as thresholds.",
+      "Flat tonal layers (ground, rail, raised, lit) split by hairlines.",
+      "Large Display-cut figures beside each profile, coloured by level.",
+      "A 216px rail with live values; content pages scroll beside it."
     ],
     "rules": [
-      { "name": "The Ceiling Rule", "body": "Amber marks \"this one\" or \"on\" and nothing else. A selection is shown by an amber ceiling bar on the element's top edge (2-3px tall, inset from the corners); an on-state by an amber fill. No amber text, no amber headings, no amber decoration.", "section": "colors" },
-      { "name": "The Real Taskbar Rule", "body": "The preview and every rendered choice sit on the user's actual taskbar colour, never on an Ember surface, because the point is to show what they will really see.", "section": "colors" },
-      { "name": "The One Family Rule", "body": "Segoe UI Variable throughout; the Display optical cut appears only at 22px page titles.", "section": "typography" },
-      { "name": "The Stone Steps Rule", "body": "Elevation is a lighter stone step plus a hairline, never a shadow or glow.", "section": "elevation" },
-      { "name": "The Dim, Don't Hide Rule", "body": "When a section is off, its settings stay visible and usable at 0.7 opacity; in the preview it waits at the strip's end as a muted \"+ Name\" slot. Nothing disappears because it is off.", "section": "elevation" }
+      {
+        "name": "The Threshold Rule",
+        "body": "Amber and red mean a value crossed 75% or 95%, nowhere else. `Levels.color(level)` decides the colour of every figure: ink at level 0, warn at 1, crit at 2, faint when there is no number.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Accent Rule",
+        "body": "Moss/mint is the only hue for selection, focus and \"on\". A second accent for selection is drift.",
+        "section": "colors"
+      },
+      {
+        "name": "The Borrowed Marks Rule",
+        "body": "Clay and the OpenAI mark identify sections; they never colour Headroom's chrome.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Figures Rule",
+        "body": "Figures step 22 / 26 / 28, all Display 600, and carry their level colour. No other text is set this large except the 24px page title.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Rule",
+        "body": "Panels lie on the ground; they do not float. Separate with a hairline or a tonal step, never a shadow.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do show a choice as the render it produces (a style tile, the live preview), not as a sentence.",
-      "Do mark selection with the amber ceiling bar on the element's top edge, and on-states with an amber fill.",
-      "Do build depth from the stone steps (deck, ground, raised, raised-hover) plus 1px hairlines.",
-      "Do use the Segmented control for every one-of-several choice and the Switch for every on/off row.",
-      "Do dim off sections' settings to 0.7 opacity and keep them operable.",
-      "Do keep every pressable keyboard-reachable with the 2px amber focus ring 3px outside the element.",
-      "Do keep the \"Unofficial. Not affiliated with Anthropic or OpenAI.\" line in the rail footer."
+      "**Do** take every figure's colour from `Levels.color(level)`: ink, warn at 75%+, crit at 95%+, faint with no data.",
+      "**Do** draw a limit as a profile under the dashed ceiling with its pin and reset flag, whenever the window has history.",
+      "**Do** define every colour as a light/dark pair in `Theme`; the window follows Windows.",
+      "**Do** separate surfaces with a tonal step or a 1px hairline.",
+      "**Do** give anything clickable `Pressable`, so it gets Tab, Space/Enter and the accent focus ring.",
+      "**Do** keep \"Unofficial. Not affiliated with Anthropic or OpenAI.\" at the rail's foot."
     ],
     "donts": [
-      "Don't use amber for text, headings or decoration; it means selected or on.",
-      "Don't use shadows or glows for elevation.",
-      "Don't stack long checkbox lists; options that a section shows are chip toggles in one row.",
-      "Don't add a second typeface or uppercase labels; hierarchy is size and weight within Segoe UI Variable.",
-      "Don't put the Claude or OpenAI marks in Headroom's own branding (rail Logo, title bar icon); they identify sections only.",
-      "Don't let the window fall back to system grey chrome; the title bar is charcoal."
+      "**Don't** build metric cards of equal size with progress bars; the profile is the unit.",
+      "**Don't** use amber or red for anything but a crossed threshold.",
+      "**Don't** add shadows.",
+      "**Don't** colour Headroom chrome with clay or other provider colours.",
+      "**Don't** set body or caption text in a colour lighter than muted; faint is for marks, flags and off states, not words someone needs to read."
     ]
   }
 }

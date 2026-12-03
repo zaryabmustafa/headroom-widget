@@ -37,8 +37,8 @@ A single native exe that lives inside the taskbar itself (not a tray icon, not a
 ## Brand Commitments
 
 - Name: Headroom. Provider names only in descriptions ("for Claude Code and Codex"), never in the product name or mark.
-- Mark: three meters under a ceiling bar (`assets/logo.svg`, `assets/icon.png`); the gap is the headroom.
-- Palette "Ember": Charcoal `#1C1917`, Edge `#57534E`, Ceiling `#FAFAF9`, Amber `#F59E0B`.
+- Mark "Levels": three levels (amber, mint, moss) under a ceiling bar on a dark tile (`assets/logo.svg`, `assets/icon.png`); the gap under the ceiling is the headroom (picked 2026-12-03).
+- Palette "Paper" (2026-12-03, replaces Ember), light and dark following Windows: off-white `#F2F3EF`, ink `#17201C`, moss `#2F7A63`, mint `#5DB898`, amber `#E0A33E`, tile `#121513`.
 - The settings window is a branded Headroom surface, not a generic Windows dialog (confirmed 2026-11-16).
 - Claude and OpenAI marks identify sections in the widget only; never in Headroom's own branding.
 - Unofficial: keep "not affiliated with Anthropic or OpenAI" wherever the product is described.

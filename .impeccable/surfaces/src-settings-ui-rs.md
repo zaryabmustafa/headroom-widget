@@ -5,24 +5,23 @@ primary_target: "src/settings_ui.rs"
 related_targets: []
 ---
 
-# Settings window
+# Headroom window
 
-Scope: `headroom.exe --settings`, the Slint settings window. Mode: Operate. Audience: Windows developers using Claude Code / Codex who tune the widget once after install and rarely return. Task: decide what each taskbar section shows and how, see the result before closing. Constraints: Slint 1.19 software renderer, native controls only, Ember brand, no long checkbox lists, preview tied to controls, not a generic dark dialog, not too sparse.
-
-Chosen direction: a mix the user picked from the surface round: Guided setup's section rail and big visual style tiles + "The preview is the menu" (the live widget replica is navigation).
+Scope: `headroom.exe --settings`, opened by double-clicking the widget or "Open Headroom" in its menu; plus the widget's hover tooltip and right-click menu. Mode: Operate. Audience: Windows developers on Claude Code / Codex, mid-session, usually in a dark room beside a dark IDE. Task: see how much headroom each limit has and when it resets; tune what the taskbar shows. Window opens on Overview (usage first), customisation one rail item away. Constraints: Slint 1.19 software renderer, Segoe UI Variable, native controls only, sample numbers for Claude/Codex in the preview, unofficial line kept.
 
 ## Direction contract
 
-THESIS: The settings window is the widget, enlarged: you edit a section by pointing at it in a live replica of your taskbar, and every choice is shown as the real render it produces. Refuses the category default of a grey sidebar over stacked checkbox pages.
+THESIS: Each limit is terrain climbing toward a ceiling: usage is drawn as an elevation profile across the limit's window under a dashed 100% line, so the gap you see is the headroom. Refuses the dark dashboard of same-size metric cards with progress bars.
 
-OWN-WORLD: Ember. Charcoal #1C1917 ground, a darker #0F0D0C rail and preview deck, raised #292524 groups, Edge #57534E hairlines, Ceiling #FAFAF9 text, Amber #F59E0B for selection and on-states only. Segoe UI Variable, one family. Monochrome section marks colorized; the Headroom mark in the rail.
+Approved comp: .impeccable/mocks/relief-map.html
+OWN-WORLD: Relief Map in Paper, light and dark following Windows. Light: ground #F2F3EF, rail #E7EAE4, raised #FFFFFF, hairline #DCE0D9, text #17201C, accent #2F7A63, warn #9A6100, crit #C8381F. Dark: ground #121513, rail #0C0F0D, raised #191D1A, hairline #252B27, text #E8ECE8, accent #5DB898, warn #E0A33E, crit #E5533D. Accent marks selection and normal terrain; hypsometric tints warn (75%+) and crit (95%+) carry the thresholds. Faint contour lines in the page ground. Mark: Levels. Segoe UI Variable, tabular figures.
 
-STORY: Open, see your taskbar as it will look; click a section (in the replica or the rail); pick its style from three rendered tiles, flip details with segmented switches; close. Hidden sections wait as "+ CPU" chips.
+STORY: Double-click the widget, read both providers' profiles and reset clocks at a glance, see PC load, step into Taskbar to change what the strip shows, close.
 
-FIRST VIEWPORT: 980x820 preferred, 900x600 minimum; the page scrolls under a fixed preview deck. Left rail 220px: mark + Headroom, five sections each with mark, name and live value or "Off", then General; footer "Unofficial. Not affiliated with Anthropic or OpenAI." Right: preview deck with the widget at up to 1.5x (capped so the strip fits a 600px room) on a taskbar-coloured strip; hidden sections wait at the strip's end as dimmed slots ("+ CPU"); the selected section sits under an amber ceiling bar. Below: section header (mark, Display-size title, one-line description), a full-width "Show on the taskbar" row, chips filling one row, three rendered Style tiles, Details as side-by-side cards. Title bar is charcoal with the mark as window icon.
+FIRST VIEWPORT: 1100x720. Rail 216px: mark + Headroom, Overview, Claude Code, Codex, This PC with live values, then Taskbar, General; unofficial footer. Overview: title row with updated time and Refresh; two provider panels side by side, each limit a full-width profile row with value and reset; This PC as one ruled table row of meters; the live taskbar replica at the foot.
 
-FORM: mix of dealt structures 1 (Guided setup) and 3 (preview as menu), user-composed; seed: seed:cb80835d47a050a9
+FORM: Relief Map, candidate 3 of 7 (assigned); seed:8e52a14d73491f98. Raises: one numeric face at three steps; selected profile full ink, others recede; tabular figures beside each profile; state changes step, no fades.
 
-SIGNATURE: the amber ceiling bar (from the mark) marks every selection: the section in the preview (slides 180 ms ease-out), the picked Style tile and the picked segment. Amber otherwise only in ticks and on switches.
+SIGNATURE: the ceiling line over a hypsometric profile, with a "now" pin and a reset flag at the window's end; the same ceiling appears in the mark, the taskbar replica and the tooltip.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

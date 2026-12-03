@@ -1,29 +1,70 @@
 ---
 name: Headroom
-description: Claude Code and Codex usage limits, plus RAM, CPU and drives, in the Windows 11 taskbar. Settings window design system (Slint, Ember).
+description: Claude Code and Codex usage limits, plus RAM, CPU and drives, in the Windows 11 taskbar. Window design system (Slint, Relief Map in Paper, light and dark following Windows).
 colors:
-  amber: "#F59E0B"
-  amber-ink: "#1C1917"
-  ground: "#1C1917"
-  deck: "#0F0D0C"
-  raised: "#292524"
-  raised-hover: "#332E2B"
-  hair: "#3A3532"
-  edge: "#57534E"
-  text: "#FAFAF9"
-  muted: "#A8A29E"
-  taskbar-dark: "#202020"
+  ground-light: "#F2F3EF"
+  ground-dark: "#121513"
+  rail-light: "#E7EAE4"
+  rail-dark: "#0C0F0D"
+  raised-light: "#FFFFFF"
+  raised-dark: "#191D1A"
+  lit-light: "#EAEEE8"
+  lit-dark: "#1F2420"
+  hair-light: "#DCE0D9"
+  hair-dark: "#252B27"
+  edge-light: "#C6CCC3"
+  edge-dark: "#37403A"
+  ink-light: "#17201C"
+  ink-dark: "#E8ECE8"
+  soft-light: "#3D4A44"
+  soft-dark: "#BCC5BF"
+  muted-light: "#5F6D66"
+  muted-dark: "#8E9A93"
+  faint-light: "#6E7A74"
+  faint-dark: "#7C8882"
+  moss: "#2F7A63"
+  mint: "#5DB898"
+  on-accent-light: "#FFFFFF"
+  on-accent-dark: "#121513"
+  warn-light: "#9A6100"
+  amber: "#E0A33E"
+  crit-light: "#C8381F"
+  crit-dark: "#E5533D"
+  contour-light: "#E3E7E0"
+  contour-dark: "#1A201C"
+  wash-light: "#0000000A"
+  wash-dark: "#FFFFFF0A"
+  clay: "#D97757"
+  mark-edge: "#2C3530"
+  mark-moss: "#3E8A70"
   taskbar-light: "#EEEEEE"
+  taskbar-dark: "#202020"
 typography:
-  display:
+  page-title:
+    fontFamily: "Segoe UI Variable Display, Segoe UI, sans-serif"
+    fontSize: "24px"
+    fontWeight: 600
+  figure-large:
+    fontFamily: "Segoe UI Variable Display, Segoe UI, sans-serif"
+    fontSize: "28px"
+    fontWeight: 600
+  figure:
+    fontFamily: "Segoe UI Variable Display, Segoe UI, sans-serif"
+    fontSize: "26px"
+    fontWeight: 600
+  figure-small:
     fontFamily: "Segoe UI Variable Display, Segoe UI, sans-serif"
     fontSize: "22px"
     fontWeight: 600
   wordmark:
-    fontFamily: "Segoe UI Variable Text, Segoe UI, sans-serif"
+    fontFamily: "Segoe UI Variable Display, Segoe UI, sans-serif"
     fontSize: "15px"
     fontWeight: 600
   title:
+    fontFamily: "Segoe UI Variable Text, Segoe UI, sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
+  heading:
     fontFamily: "Segoe UI Variable Text, Segoe UI, sans-serif"
     fontSize: "13px"
     fontWeight: 600
@@ -40,221 +81,257 @@ typography:
     fontSize: "11px"
     fontWeight: 400
 rounded:
-  tick: "4px"
+  check: "3px"
   segment: "5px"
-  frame: "6px"
-  control: "7px"
-  card: "8px"
-  tile: "10px"
-  pill: "11px"
+  control: "6px"
+  segmented: "7px"
+  tile: "8px"
+  panel: "10px"
+  pill: "10px"
 spacing:
   hairline-gap: "2px"
-  tight: "6px"
-  row: "8px"
-  tile-gap: "12px"
-  card-pad: "16px"
-  block: "18px"
-  page-x: "28px"
+  tight: "8px"
+  rail-pad: "10px"
+  stack: "14px"
+  panel-gap: "16px"
+  row-inset: "18px"
+  row-gap: "20px"
+  page-x: "32px"
 components:
-  rail-item:
-    textColor: "{colors.text}"
-    typography: "{typography.body}"
-    rounded: "{rounded.control}"
-    padding: "0 12px 0 10px"
-    height: "38px"
-  rail-item-selected:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.control}"
-  field:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.text}"
-    typography: "{typography.body}"
-    rounded: "{rounded.card}"
-    padding: "9px 12px 9px 16px"
-    height: "54px"
-  chip-toggle:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.text}"
-    typography: "{typography.title}"
-    rounded: "{rounded.card}"
-    padding: "0 16px 0 12px"
-    height: "54px"
-  chip-toggle-hover:
-    backgroundColor: "{colors.raised-hover}"
-  style-tile:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.text}"
-    typography: "{typography.title}"
-    rounded: "{rounded.tile}"
-    padding: "14px 12px 12px 12px"
-  style-tile-selected:
-    backgroundColor: "{colors.raised-hover}"
-  segmented:
-    backgroundColor: "{colors.deck}"
-    textColor: "{colors.muted}"
+  button:
+    backgroundColor: "{colors.raised-dark}"
+    textColor: "{colors.ink-dark}"
     typography: "{typography.control}"
     rounded: "{rounded.control}"
-    padding: "3px"
+    padding: "0 12px 0 10px"
+    height: "30px"
+  button-hover:
+    backgroundColor: "{colors.lit-dark}"
+  button-ghost:
+    textColor: "{colors.ink-dark}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    padding: "0 12px 0 10px"
+    height: "30px"
+  rail-item:
+    textColor: "{colors.soft-dark}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
+    padding: "0 10px"
     height: "36px"
-  segmented-option-picked:
-    backgroundColor: "{colors.raised-hover}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.segment}"
+  rail-item-selected:
+    backgroundColor: "{colors.raised-dark}"
+    textColor: "{colors.ink-dark}"
+    rounded: "{rounded.control}"
   toggle-off:
-    backgroundColor: "{colors.hair}"
+    backgroundColor: "{colors.hair-dark}"
     rounded: "{rounded.pill}"
-    width: "42px"
-    height: "22px"
+    width: "40px"
+    height: "20px"
   toggle-on:
-    backgroundColor: "{colors.amber}"
+    backgroundColor: "{colors.mint}"
     rounded: "{rounded.pill}"
-    width: "42px"
-    height: "22px"
+    width: "40px"
+    height: "20px"
+  segmented:
+    backgroundColor: "{colors.rail-dark}"
+    textColor: "{colors.muted-dark}"
+    typography: "{typography.control}"
+    rounded: "{rounded.segmented}"
+    padding: "2px"
+    height: "32px"
+  segmented-option-picked:
+    backgroundColor: "{colors.raised-dark}"
+    textColor: "{colors.ink-dark}"
+    rounded: "{rounded.segment}"
+  check:
+    textColor: "{colors.muted-dark}"
+    typography: "{typography.control}"
+    rounded: "{rounded.control}"
+    padding: "0 12px 0 8px"
+    height: "32px"
+  check-on:
+    backgroundColor: "{colors.raised-dark}"
+    textColor: "{colors.ink-dark}"
+  style-tile:
+    backgroundColor: "{colors.raised-dark}"
+    textColor: "{colors.ink-dark}"
+    typography: "{typography.control}"
+    rounded: "{rounded.tile}"
+    padding: "8px 8px 10px 8px"
+  style-tile-selected:
+    backgroundColor: "{colors.lit-dark}"
+  panel:
+    backgroundColor: "{colors.raised-dark}"
+    rounded: "{rounded.panel}"
+  setting-row:
+    textColor: "{colors.ink-dark}"
+    typography: "{typography.body}"
+    padding: "8px 14px 8px 18px"
+    height: "52px"
+  limit-row:
+    typography: "{typography.figure}"
+    padding: "16px 18px 14px 18px"
+    height: "96px"
 ---
 
 # Design System: Headroom
 
 ## Overview
 
-**Creative North Star: "The Widget, Enlarged"**
+**Creative North Star: "The Relief Map"**
 
-The settings window is the taskbar widget blown up and laid open. A live replica of the user's own taskbar sits in a dark deck at the top; it is both the preview and the navigation. Every choice below it is shown as the render it produces, not described in a checkbox list. The world is Ember, the same charcoal-and-amber palette as the Headroom mark: warm near-black stone surfaces in three depths, one off-white for text, and amber reserved for "this one" and "on".
+Every limit is terrain climbing toward a ceiling. Usage is drawn as an elevation profile across the limit's own window (5 hours, 7 days, 30 minutes for RAM and CPU) under a dashed 100% line, so the empty band you see between the terrain and the ceiling is the headroom. The window is a paper map of that terrain: a quiet green-grey ground with faint contour rings in the top-right corner, framed white (or deep green-black) panels laid on it, and figures set large beside each profile. It refuses the dark dashboard of same-size metric cards with progress bars.
 
-Density is moderate desktop-tool density: 13px body, 54px rows, 8px card corners, one font family. Depth comes from tonal steps of the stone ramp and 1px hairlines, never shadows. The mark's ceiling bar (a thin amber rule) is the system's single signature: it sits over whatever is selected, in the preview, on a style tile, on a segment.
+The palette is Paper, in a light and a dark pair that follow Windows (`Theme.dark`, set from the system theme; the title bar is painted to match the rail). One accent, moss on light and mint on dark, marks selection, "on" and normal terrain. Amber and red are hypsometric tints, not decoration: they appear only where a value has crossed 75% or 95%. Claude's clay appears only on Claude's own mark.
 
-The window refuses the category default of a grey sidebar over stacked checkbox pages, and it refuses the generic Windows dialog look: even the title bar is painted charcoal.
+Density is a desktop tool's: 13px body, 52px setting rows, 96px limit rows, 10px panel corners, one family (Segoe UI Variable, Display cut for titles and figures). Depth is tonal: ground, rail and raised are separate steps of the same green-grey, divided by 1px hairlines. There are no shadows.
 
 **Key Characteristics:**
-- One live preview that doubles as navigation.
-- Three stone depths (deck, ground, raised) separated by hairlines; flat, no shadows.
-- Amber only for selection and on-states, shown as a ceiling bar, a filled tick or a filled switch.
-- Choices are rendered, not described: style tiles carry the real section art.
-- One family, Segoe UI Variable, Display cut for page titles only.
+- Limits drawn as profiles under a dashed ceiling, with a "now" pin and a reset flag.
+- Paper palette in light and dark pairs; one accent; amber and red only as thresholds.
+- Flat tonal layers (ground, rail, raised, lit) split by hairlines.
+- Large Display-cut figures beside each profile, coloured by level.
+- A 216px rail with live values; content pages scroll beside it.
 
 ## Colors
 
-Warm stone neutrals in three depths with a single amber accent lifted from the mark.
+A cool, slightly green paper in two lights, one moss/mint accent, and the hypsometric pair (amber, red) held back for thresholds. Every role has a light and a dark value; the frontmatter lists both, suffixed `-light` / `-dark` (moss is the light accent, mint the dark).
 
 ### Primary
-- **Ember Amber** (`amber`): selection and on-state only. The ceiling bar over the edited section, the picked style tile and the picked segment; the filled tick of a chip; the "on" track of a switch; the keyboard focus ring; a selected rail item's mark and the page-title mark of a shown section.
-- **Amber Ink** (`amber-ink`): anything drawn on top of amber (switch knob when on, the tick's check stroke). Same value as Charcoal, named separately so the pairing stays explicit.
+- **Moss** (#2F7A63, light) / **Mint** (#5DB898, dark): selection and "on". The rail's 2px selection bar, a toggle's track, a ticked check, a selected style tile's border, the keyboard focus ring, and normal-level terrain (stroke at full, fill a gradient from 34% to 6% alpha). On-accent ink is white on light, #121513 on dark.
+
+### Secondary
+- **Amber** (#E0A33E dark) / **Burnt Amber** (#9A6100 light): warn, 75% and above. Figures, rail values and meter fills at level 1; the band of terrain between 75% and 95% (fill 30% alpha); the faint 75% contour line in every graph (28% alpha).
+- **Signal Red** (#E5533D dark / #C8381F light): crit, 95% and above. Same roles at level 2; the terrain band above 95% (fill 35% alpha).
+
+### Tertiary
+- **Clay** (#D97757): Claude's asterisk mark, in the rail, the provider header and the page head. Never a Headroom colour.
 
 ### Neutral
-- **Charcoal Ground** (`ground`): window background, the scrolling page area, and the title bar (painted via DWM caption colour).
-- **Deck Black** (`deck`): the left rail, the preview deck and the inset well of segmented controls. Darker than the ground, so the rail and preview read as the frame and the page as the work area.
-- **Raised Stone** (`raised`): cards (fields, chips, detail cards, style tiles) and the selected rail item.
-- **Raised Stone, Lit** (`raised-hover`): hover on cards, the selected style tile, the picked segment.
-- **Hairline** (`hair`): 1px borders on every card, dividers between rail, deck and page, the switch track when off.
-- **Edge** (`edge`): the stronger 1px border on a card that is on or selected; switch track on hover; the Logo's outline.
-- **Ceiling White** (`text`): all primary text, the switch knob when off, the mark's ceiling.
-- **Ash** (`muted`): notes, values in the rail, captions, unselected segment labels, hidden-section marks, the unticked checkbox outline.
-- **Taskbar Dark / Taskbar Light** (`taskbar-dark`, `taskbar-light`): not brand colours. The preview strip and the style-tile art frames use whichever matches the user's Windows theme, so the replica looks like their real taskbar.
+- **Ground** (#F2F3EF / #121513): the page behind the content.
+- **Rail** (#E7EAE4 / #0C0F0D): the navigation rail, the title bar, a segmented control's well, the Taskbar page's preview deck.
+- **Raised** (#FFFFFF / #191D1A): panels, groups, the selected rail item, a picked segment, a ticked check.
+- **Lit** (#EAEEE8 / #1F2420): hover on buttons, checks and tiles; the selected style tile; the section row being edited.
+- **Wash** (#0000000A / #FFFFFF0A): hover on transparent things (rail items, segments, icon buttons, section rows).
+- **Hairline** (#DCE0D9 / #252B27): panel borders, row dividers, a toggle's off track, the bottom and 50/75% grid lines of a graph.
+- **Edge** (#C6CCC3 / #37403A): borders on controls that can be pressed (button, picked segment, ticked check, toggle off).
+- **Ink** (#17201C / #E8ECE8): primary text, level-0 figures, the ceiling line (55% alpha), the pin (stem 30%, ring full).
+- **Soft** (#3D4A44 / #BCC5BF): unselected rail labels, row names in limit rows, meter names, glyph strokes.
+- **Muted** (#5F6D66 / #8E9A93): notes, reset times, unpicked segments, links at rest.
+- **Faint** (#6E7A74 / #7C8882): the reset flag and its post, no-data figures (level -1), unticked check boxes, hidden sections.
+- **Contour** (#E3E7E0 / #1A201C): the contour rings in the page ground; nothing else.
+- **Taskbar** (#EEEEEE / #202020): the bar behind the taskbar replica and style-tile renders, matching Windows' own taskbar.
 
 ### Named Rules
-**The Ceiling Rule.** Amber marks "this one" or "on" and nothing else. A selection is shown by a short amber ceiling bar centred near the element's top (2-3px tall, inset 4-5px from the top edge, never touching corners or borders); an on-state by an amber fill. No amber text, no amber headings, no amber decoration.
+**The Threshold Rule.** Amber and red mean a value crossed 75% or 95%, nowhere else. `Levels.color(level)` decides the colour of every figure: ink at level 0, warn at 1, crit at 2, faint when there is no number.
 
-**The Real Taskbar Rule.** The preview and every rendered choice sit on the user's actual taskbar colour, never on an Ember surface, because the point is to show what they will really see.
+**The One Accent Rule.** Moss/mint is the only hue for selection, focus and "on". A second accent for selection is drift.
+
+**The Borrowed Marks Rule.** Clay and the OpenAI mark identify sections; they never colour Headroom's chrome.
 
 ## Typography
 
-**Display Font:** Segoe UI Variable Display (page titles only)
-**Body Font:** Segoe UI Variable Text (window default)
+**Display Font:** Segoe UI Variable Display (with Segoe UI)
+**Body Font:** Segoe UI Variable Text (with Segoe UI), the window's default
+**Label/Mono Font:** none
 
-**Character:** The native Windows 11 voice, used in one family. Hierarchy comes from size and weight steps (600 vs 400), never from a second face, colour or uppercase.
+**Character:** One Windows family in two optical cuts: the Display cut for page titles, the wordmark and figures; the Text cut for everything you read in a row.
 
 ### Hierarchy
-- **Display** (600, 22px): the section page title beside its 28px mark.
-- **Wordmark** (600, 15px): "Headroom" beside the Logo in the rail. Used once.
-- **Title** (600, 13px): group headings (Style, Details, Size), chip labels, style-tile labels; a selected rail item's name.
-- **Body** (400, 13px): field and detail labels, rail names.
-- **Control** (400, 12px; 600 when picked): segment labels, rail live values, page descriptions.
-- **Caption** (400, 11px): notes under labels, chip details, preview hint, ghost-slot labels, the unofficial footer.
+- **Page title** (600, 24px, Display): the page head, one per page.
+- **Figure large** (600, 28px, Display): a limit's value on a provider or This PC page.
+- **Figure** (600, 26px, Display): a limit's value in an Overview row.
+- **Figure small** (600, 22px, Display): a meter's value in the This PC strip, with its unit at 12px muted beside it.
+- **Wordmark** (600, 15px, Display): "Headroom" beside the mark at the rail's head.
+- **Title** (600, 14px): provider name in a panel header; a limit's name on its page.
+- **Heading** (600, 13px): group titles, section headings between blocks, section names in the Taskbar list.
+- **Body** (400, 13px): row labels and rail labels (600 when selected).
+- **Control** (400, 12px): buttons, links, segments (600 when picked), checks, rail values, reset lines, page subtitles.
+- **Caption** (400, 11px): notes under row labels, graph axes, reset times in rows, the unofficial line.
 
 ### Named Rules
-**The One Family Rule.** Segoe UI Variable throughout; the Display optical cut appears only at 22px page titles.
+**The Three Figures Rule.** Figures step 22 / 26 / 28, all Display 600, and carry their level colour. No other text is set this large except the 24px page title.
 
 ## Layout
 
-A fixed two-column window: 220px rail on the left, a 1px hairline, then the work column. Preferred size 980x820, minimum 900x600.
+A fixed 216px rail on the left (rail colour, 10px padding, 16px top, items 2px apart, an 18px gap under the mark, a 21px slot holding an inset hairline between the usage pages and the settings pages, the unofficial line pinned to the foot), a 1px hairline, then a scrolling content column with 32px side padding, 26px top, 28px bottom, and 14px between blocks. Panels that sit side by side (the two providers on Overview) are 16px apart, as are stacked account panels. Preferred window size is 1100 x 760, minimum 920 x 600.
 
-- **Rail** (deck): 14px padding (18px top), Logo and wordmark, five section rows and General separated by a hairline, a flexible spacer, then the unofficial footer pinned to the bottom.
-- **Preview deck** (deck, fixed): the widget replica centred on a taskbar-coloured strip, height = preview + 96px, with a caption below. The replica draws at up to 1.5x and shrinks (floor 0.6x) so the strip, including 74px for each hidden-section slot, fits a 600px room.
-- **Page** (ground, scrolls under the deck): 28px side padding, 20px top, 22px bottom; 18px between blocks. Order on a section page: header (mark, title, one-line description), full-width "Show on the taskbar" field, chips in one row, three style tiles in one row, detail cards side by side.
-- **Rhythm:** 18px between page blocks, 6px between a group heading and its rows (heading carries 4px extra below), 8px between chips, cards and details, 12px between style tiles, 2px between rail rows.
-- Rows always fill the width: chips, tiles and detail cards stretch equally rather than wrap.
+Inside a panel, rows inset their content 18px from the left. Setting rows are at least 52px with 20px between label and control; limit rows are 96px, laid out as a 66px name column, the profile stretching, and a 104px right-aligned figure column, 16px apart. Big limits put the heading line over a 120px profile and a time axis. The This PC strip is one panel split into equal meter cells by vertical hairlines.
+
+The contour rings are a 620px path anchored 470px in from the right edge and 170px above the top of the content area, clipped by it, stroked 1px in the contour colour. They sit behind the scroll view and never move with it.
 
 ## Elevation & Depth
 
-Flat. No shadows anywhere. Depth is tonal: deck (darkest, the frame) under ground (the page) under raised (cards), with a lit raised step for hover and selection. Every card carries a 1px hairline border; that border steps up to Edge when the card is on or selected.
+Flat. Depth is three tonal steps (rail below ground below raised) and 1px hairlines; hover adds lit or wash. There are no shadows anywhere, and the title bar is tinted to the rail so the window reads as one surface.
 
 ### Named Rules
-**The Stone Steps Rule.** Elevation is a lighter stone step plus a hairline, never a shadow or glow.
-
-**The Dim, Don't Hide Rule.** When a section is off, its settings stay visible and usable at 0.7 opacity; in the preview it waits at the strip's end as a muted "+ Name" slot. Nothing disappears because it is off.
+**The Paper Rule.** Panels lie on the ground; they do not float. Separate with a hairline or a tonal step, never a shadow.
 
 ## Shapes
 
-Gently rounded rectangles on a tight radius ladder that grows with the element: 4px ticks, 5px segment options, 6px art frames and preview hit areas, 7px rail rows and segmented wells, 8px cards, 10px style tiles and the preview strip, fully rounded 11px switch pill. Nested corners shrink inward (well 7px, option 5px inside 3px padding). Selection bars are short, centred rounded rules (2-3px tall, radius half the height): 40% of a segment option's width (20-56px) at 4px from its top, 30% of a style tile's width (32-72px) at 5px from its top, echoing the mark's ceiling. The preview's bar is the exception: it spans the section, less 8px each side. The keyboard focus ring is a 2px amber outline drawn 3px outside the element, its radius = the element's radius + 3px.
+Gently rounded rectangles, the radius growing with the size of the thing: 3px check box, 5px segment and tile art, 6px buttons, checks, rail items and icon buttons, 7px segmented well, 8px style tile, 10px panels, groups, the replica and the preview deck. Toggles are full pills (10px on a 20px track, 6px knob). Lines are 1px; graph strokes are 1.5px with round joins; glyphs are Lucide paths at 1.6px with round caps. The reset flag is a small notched pennant (9 x 8) on a 1px post; the "now" pin is an 8px ring on a 1px stem.
 
 ## Components
 
-### Buttons and pressables
-There are no filled buttons. Every clickable thing (rail row, chip, tile, segment, preview section, ghost slot, switch) is a Pressable: pointer cursor, Space and Enter activate it, focus shows the 2px amber ring. Hover is a lighter stone step, or a 8% white wash (`#FFFFFF14`) on the taskbar-coloured preview.
+### Buttons
+Quiet: glyph and words in a hairline frame.
+- **Shape:** 6px radius, 30px tall, padding 10px left / 12px right, 7px between a 14px glyph and the label.
+- **Default:** raised fill, 1px edge border, 12px ink label.
+- **Ghost:** no fill, no border (Refresh on Overview).
+- **Hover:** lit fill. **Focus:** every pressable draws a 2px accent ring 3px outside its shape, radius +3px.
+- **Link:** 12px text, muted at rest, ink on hover (Details, Customize).
 
-### Switch (Toggle)
-- **Shape:** 42x22 pill, 16px knob, slides 150 ms ease-out.
-- **Off:** hairline track, ceiling-white knob; hover lifts the track to Edge.
-- **On:** amber track, amber-ink knob.
-- Used for binary settings in a Field row (show section, roll numbers, start with Windows).
+### Toggle
+- 40 x 20 pill. Off: hairline track (edge on hover), edge border, soft 12px knob at 4px. On: accent track and border, on-accent knob at the far end. The knob slides 120ms ease-out.
 
 ### Segmented control
-- **Style:** deck-coloured inset well, 36px tall, hairline border, 3px padding, options stretch equally (min 52px).
-- **Picked:** lit stone background, ceiling-white 600 label, short centred amber ceiling bar (2px, 4px from the top) fading in over 150 ms; an optional 14px mark beside the word turns amber.
-- **Unpicked:** transparent, Ash label; hover is raised stone.
-- The control for every one-of-several choice; never radio buttons or dropdowns.
+- A 32px rail-coloured well, 7px radius, 1px hairline border, 2px padding and gap. Options stretch equally (min 52px), 5px radius. Picked: raised fill, 1px edge, ink 600; others muted 400, wash on hover. Optional 14px drawn marks before the word, accent when picked.
 
-### Chip toggle
-- **Style:** a checkbox that reads as a card: raised stone, 8px corners, 54px tall, min 132px, hairline border (Edge when on).
-- **Tick:** 18px square, 4px corners; off is a 1.5px Ash outline, on is amber fill with an amber-ink check.
-- **Label:** 13px 600, ceiling-white when on, Ash when off; optional 11px detail below.
-- Used for what a section shows (limits, drives); fills one row.
+### Check
+- 32px, 6px radius. Ticked: raised fill, edge border, a 15px accent box with an on-accent tick, ink label. Unticked: transparent with a hairline border, a 1.5px faint box outline, muted label. Lit on hover. Detail joins the label with "  ·  ".
 
-### Field (setting row)
-- Full-width raised card, 8px corners, min 54px, hairline border. Label (13px) and optional note (11px Ash) on the left; the control right-aligned. General settings and "Show on the taskbar" use it.
+### Panels and groups
+- 10px radius, raised fill, 1px hairline border, no padding of their own. A group title is a 42px strip with 13px/600 text at 18px and a hairline under it. Rows divide with a hairline at their top (except the first).
 
-### Detail card
-- Raised card, 8px corners, 12px padding: label and note above, a Segmented control below. Detail cards sit side by side and share the row.
+### Navigation
+- **Rail item:** 36px, 6px radius, 10px padding, 11px between a 16px icon and the label. Rest: transparent, soft label. Hover: wash. Selected: raised fill, ink 600 label, and a 2px accent bar inset 10px top and bottom on the left edge. Usage items carry their live value at 12px on the right, coloured by level (muted at level 0).
+- The Taskbar page's section list repeats the pattern: lit fill and a 2px accent bar for the section being edited, a toggle at the right.
 
-### Navigation (rail)
-- **Row:** 38px, 7px corners, 18px mark, 13px name, 12px Ash live value on the right ("Off" when hidden).
-- **Selected:** raised stone, name 600, mark amber.
-- **Hover:** 4% white wash (`#FFFFFF0A`).
-- **Hidden section:** name and mark in Ash.
+### Style tile
+- 8px radius, raised (lit when selected or hovered), 1px border (accent when selected, hairline otherwise), 8px padding (10px bottom). A 60px taskbar-coloured art well, 5px radius, holding the section rendered in that style; label 12px/600, note 11px muted.
 
-### Style tile (signature)
-- Raised card, 10px corners, hairline border; a 76px art frame (6px corners, taskbar colour) holding the section really rendered in that style, then a 13px 600 label and an 11px note.
-- **Selected:** lit stone, Edge border, a short centred 3px amber ceiling bar 5px from the top, fading in over 150 ms.
-- Always three in a row: Numbers, Rings, Numbers in rings.
+### Limit profile (signature)
+The ceiling line over a hypsometric profile.
+- **Ground lines:** a hairline at 0%; a warn-tinted line at 75%; on big graphs, hairlines at 25% and 50% too.
+- **Terrain:** the usage path drawn three times, clipped to bands: below 75% accent (gradient fill 34% to 6%, 1.5px stroke), 75 to 95% warn (30% fill), above 95% crit (35% fill).
+- **Ceiling:** a dashed 1px line (3px dash, 3px gap) in ink at 55%, across the top.
+- **Now pin:** an 8px raised dot with a 1.5px ink ring at the latest reading, on a 1px ink-30% stem to the floor.
+- **Reset flag:** a faint pennant and 1px post at the window's far end.
+- **In a row:** name and window (13px soft, 11px faint) at left, the figure and reset line right-aligned at right. On a page: name, reset and time left, figure and headroom on one line, then a 120px profile and an 11px faint axis.
 
-### Preview deck (signature)
-- The live widget on a 10px-cornered strip in the user's taskbar colour. Each section is a hit area (6px corners, 8% white hover). The edited section wears a 3px amber ceiling bar that slides and resizes over 180 ms ease-out. Hidden sections wait at the end as 70px slots: a faint 15% white divider, the muted mark and "+ Name" in 11px; clicking one turns it on.
+### Meter
+- One cell of the This PC strip: 15px muted icon, 12px soft name, 11px faint note; a 22px figure with a 12px unit; a 4px hairline track with a level-coloured fill (accent, warn, crit), 2px radius; an 11px muted detail line. 18px side padding, 14px top and bottom.
+
+### Taskbar replica
+- The widget rendered at its real colours on a taskbar-coloured 10px block (12px vertical padding). On the Taskbar page it sits in a rail-coloured deck; each section is a pressable spot, and a 2px bar slides (160ms ease-out) over the section being edited.
+
+### Mark
+- "Levels" (`assets/logo.svg`, 16-unit grid; drawn in the rail at 24px, 1.5x): a #121513 tile with a #2C3530 edge, a #F2F3EF ceiling bar, and three levels in amber, mint and #3E8A70 moss below it. The same tile in both themes.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** show a choice as the render it produces (a style tile, the live preview), not as a sentence.
-- **Do** mark selection with a short, centred amber ceiling bar just inside the element's top, and on-states with an amber fill.
-- **Do** build depth from the stone steps (deck, ground, raised, raised-hover) plus 1px hairlines.
-- **Do** use the Segmented control for every one-of-several choice and the Switch for every on/off row.
-- **Do** dim off sections' settings to 0.7 opacity and keep them operable.
-- **Do** keep every pressable keyboard-reachable with the 2px amber focus ring 3px outside the element.
-- **Do** keep the "Unofficial. Not affiliated with Anthropic or OpenAI." line in the rail footer.
+- **Do** take every figure's colour from `Levels.color(level)`: ink, warn at 75%+, crit at 95%+, faint with no data.
+- **Do** draw a limit as a profile under the dashed ceiling with its pin and reset flag, whenever the window has history.
+- **Do** define every colour as a light/dark pair in `Theme`; the window follows Windows.
+- **Do** separate surfaces with a tonal step or a 1px hairline.
+- **Do** give anything clickable `Pressable`, so it gets Tab, Space/Enter and the accent focus ring.
+- **Do** keep "Unofficial. Not affiliated with Anthropic or OpenAI." at the rail's foot.
 
 ### Don't:
-- **Don't** use amber for text, headings or decoration; it means selected or on.
-- **Don't** use shadows or glows for elevation.
-- **Don't** stack long checkbox lists; options that a section shows are chip toggles in one row.
-- **Don't** add a second typeface or uppercase labels; hierarchy is size and weight within Segoe UI Variable.
-- **Don't** put the Claude or OpenAI marks in Headroom's own branding (rail Logo, title bar icon); they identify sections only.
-- **Don't** let the window fall back to system grey chrome; the title bar is charcoal.
+- **Don't** build metric cards of equal size with progress bars; the profile is the unit.
+- **Don't** use amber or red for anything but a crossed threshold.
+- **Don't** add shadows.
+- **Don't** colour Headroom chrome with clay or other provider colours.
+- **Don't** set body or caption text in a colour lighter than muted; faint is for marks, flags and off states, not words someone needs to read.

@@ -52,7 +52,7 @@ Current look (no dividers inside a section, one after each section):
 - `codex.rs` uses `crate::now` instead of its own copy.
 
 **Brand** (`docs/BRAND.md`)
-- Mark: three meters under a ceiling bar; the gap is the headroom. 16-unit grid, `assets/logo.svg`.
+- Mark "Levels": three levels under a ceiling bar; the gap is the headroom. 16-unit grid, `assets/logo.svg`.
 - Palette "Ember": charcoal `#1C1917`, ceiling `#FAFAF9`, amber `#F59E0B`, edge `#57534E` (0.5-unit outline added in v0.1.1 so the tile reads on dark backgrounds).
 - Tagline: *Know your limits before you hit them.*
 - New `assets/icon.ico` (16–256, PNG entries) / `icon.png`; replaces upstream's orange icon.
