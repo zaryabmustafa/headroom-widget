@@ -1636,7 +1636,7 @@ pub fn run() {
         let Some(ui) = weak.upgrade() else { return };
         apply_theme(&ui);
         // Countdowns move every minute; the log changes when the widget fetches.
-        if ticks % 30 == 0 || WIN.with(|w| w.borrow().read_at) != history::modified() {
+        if ticks.is_multiple_of(30) || WIN.with(|w| w.borrow().read_at) != history::modified() {
             usage_views(&ui);
         }
         pc_views(&ui);
