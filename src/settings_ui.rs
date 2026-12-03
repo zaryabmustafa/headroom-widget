@@ -2971,11 +2971,11 @@ thread_local! {
     static CLEAN: std::cell::RefCell<Clean> = std::cell::RefCell::new(Clean::default());
 }
 
-fn idle_days() -> i64 {
+pub(crate) fn idle_days() -> i64 {
     IDLE_DAYS[(setting("CleanIdleDays") as usize).min(2)]
 }
 
-fn codex_days() -> i64 {
+pub(crate) fn codex_days() -> i64 {
     CODEX_DAYS[(setting("CleanCodexDays") as usize).min(2)]
 }
 

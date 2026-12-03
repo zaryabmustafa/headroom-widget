@@ -1018,8 +1018,22 @@ fn tooltip_text(s: &State) -> String {
     if !s.hidden[DRIVES] && !s.drives.is_empty() {
         // Every internal drive, including ones turned off or past the section's room.
         lines.push(String::new());
+        // From the last Clean up scan, never a new one: what could go, on drives with 1 GB or more.
+        let clean = cleanup::cleanable(settings_ui::idle_days(), settings_ui::codex_days());
+        let mut scanned = None;
         for &(n, used, total) in &s.drives {
-            lines.push(format!("{}: {} free of {}", DRIVE_LETTERS[n as usize], size_text(total - used), size_text(total)));
+            let mut line = format!("{}: {} free of {}", DRIVE_LETTERS[n as usize], size_text(total - used), size_text(total));
+            if let Some((at, by)) = clean {
+                let can = by[n as usize % 26];
+                if can >= 1 << 30 {
+                    line += &format!(" · {} can be cleaned", size_text(can));
+                    scanned = Some(at);
+                }
+            }
+            lines.push(line);
+        }
+        if let Some(at) = scanned {
+            lines.push(format!("  Scanned {} · click Drives to clean up", cleanup::ago(now(), at)));
         }
     }
     if let Some(t) = oldest {
@@ -1604,6 +1618,21 @@ unsafe extern "system" fn widget_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPAR
                 _ => w!("--settings --page 1"),
             });
             0
+        }
+        // Windows drops a tall tooltip to the screen's bottom, behind the taskbar:
+        // put it just above the widget instead.
+        WM_NOTIFY if (*(lp as *const NMHDR)).code == TTN_SHOW => {
+            let tip = (*(lp as *const NMHDR)).hwndFrom;
+            let (mut t, mut w) = (std::mem::zeroed::<RECT>(), std::mem::zeroed::<RECT>());
+            GetWindowRect(tip, &mut t);
+            GetWindowRect(hwnd, &mut w);
+            let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..std::mem::zeroed() };
+            GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mut mi);
+            let (tw, th) = (t.right - t.left, t.bottom - t.top);
+            let x = t.left.clamp(mi.rcWork.left, (mi.rcWork.right - tw).max(mi.rcWork.left));
+            let y = (w.top.min(mi.rcWork.bottom) - th - 4).max(mi.rcWork.top);
+            SetWindowPos(tip, null_mut(), x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            1
         }
         WM_RBUTTONUP => {
             show_menu();

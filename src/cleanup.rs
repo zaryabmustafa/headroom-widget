@@ -1083,6 +1083,32 @@ fn parse(lines: impl Iterator<Item = String>) -> Option<Report> {
     (r.at > 0).then_some(r)
 }
 
+/// What the last scan says can be cleaned on each drive (by letter index), and when it
+/// ran: Safe items, and projects and LFS copies not in use. Re-read only when the
+/// scan file changes, since the widget's tooltip asks every few seconds.
+pub fn cleanable(idle_days: i64, codex_days: i64) -> Option<(i64, [u64; 26])> {
+    thread_local! {
+        static LAST: std::cell::RefCell<(Option<std::time::SystemTime>, Option<Report>)> = const { std::cell::RefCell::new((None, None)) };
+    }
+    let modified = std::fs::metadata(cache_path()?).and_then(|m| m.modified()).ok()?;
+    LAST.with(|l| {
+        let mut l = l.borrow_mut();
+        if l.0 != Some(modified) {
+            *l = (Some(modified), load());
+        }
+        let r = l.1.as_ref()?;
+        let t = now();
+        let mut by = [0u64; 26];
+        for it in &r.items {
+            let busy = matches!(it.group, Group::Project | Group::Lfs) && it.in_use(t, idle_days);
+            if it.group != Group::Review && !busy {
+                by[it.drive as usize % 26] += it.bytes(t, codex_days);
+            }
+        }
+        Some((r.at, by))
+    })
+}
+
 /// `headroom.exe --scan`: prints what the page would show.
 pub fn print_scan() {
     let p = Progress::default();
