@@ -1,4 +1,4 @@
-//! The Headroom window: `headroom.exe --settings`, opened by double-clicking the widget.
+//! The Headroom window: `headroom.exe --settings`, opened by clicking the widget.
 //! A separate process, so the widget's own message loop stays as it is and nothing
 //! extra stays in memory once it's closed.
 //!
@@ -147,6 +147,43 @@ slint::slint! {
         labels: bool,
     }
 
+    // Clean up: one internal drive as levels under its ceiling. Fractions of its size.
+    export struct CleanDrive {
+        letter: int,
+        // The drive the lists are narrowed to.
+        on: bool,
+        name: string,
+        sub: string,
+        value: string,
+        level: int,
+        note: string,
+        after: string,
+        kept: float,
+        can: float,
+        sel: float,
+        used: float,
+    }
+
+    // Clean up: one row. `index` is the item's place in the scan; tick false = review only.
+    export struct CleanRow {
+        index: int,
+        name: string,
+        note: string,
+        why1: string,
+        why2: string,
+        size: string,
+        what: string,
+        on: bool,
+        tick: bool,
+        action: string,
+    }
+
+    export struct InUseRow {
+        name: string,
+        path: string,
+        reason: string,
+    }
+
     // Lucide icon paths (24-unit grid).
     global Glyphs {
         out property <string> mountain: "M 8 3 L 12 11 L 17 6 L 22 21 L 2 21 Z";
@@ -154,6 +191,12 @@ slint::slint! {
         out property <string> refresh: "M 3 12 A 9 9 0 0 1 18.7 5.7 L 21 8 M 21 3 L 21 8 L 16 8 M 21 12 A 9 9 0 0 1 5.3 18.3 L 3 16 M 8 16 L 3 16 L 3 21";
         out property <string> external: "M 15 3 L 21 3 L 21 9 M 10 14 L 21 3 M 18 13 L 18 19 Q 18 21 16 21 L 5 21 Q 3 21 3 19 L 3 8 Q 3 6 5 6 L 11 6";
         out property <string> folder: "M 4 20 L 20 20 Q 22 20 22 18 L 22 8 Q 22 6 20 6 L 12 6 L 10 3 L 4 3 Q 2 3 2 5 L 2 18 Q 2 20 4 20 Z";
+        out property <string> eraser: "M 7 21 L 2.7 16.7 C 1.7 15.7 1.7 14.2 2.7 13.3 L 12.3 3.7 C 13.3 2.7 14.8 2.7 15.7 3.7 L 21.3 9.3 C 22.3 10.3 22.3 11.8 21.3 12.7 L 13 21 M 22 21 L 7 21 M 5 11 L 14 20";
+        out property <string> close: "M 18 6 L 6 18 M 6 6 L 18 18";
+        out property <string> check: "M 20 6 L 9 17 L 4 12";
+        out property <string> shield: "M 20 13 C 20 18 16.5 20.5 12.3 22 C 12.1 22 11.9 22 11.7 22 C 7.5 20.5 4 18 4 13 L 4 6 C 4 5.4 4.4 5 5 5 C 7 5 9.5 3.8 11.2 2.3 C 11.7 1.9 12.3 1.9 12.8 2.3 C 14.5 3.8 17 5 19 5 C 19.6 5 20 5.4 20 6 Z";
+        out property <string> down: "M 6 9 L 12 15 L 18 9";
+        out property <string> up: "M 6 15 L 12 9 L 18 15";
     }
 
     global Levels {
@@ -1106,6 +1149,307 @@ slint::slint! {
         }
     }
 
+    // A tick box for Clean up rows (not a registry setting).
+    component Tick inherits Pressable {
+        in property <bool> on;
+        in property <string> label;
+        accessible-role: checkbox;
+        accessible-checkable: true;
+        accessible-checked: root.on;
+        accessible-label: root.label;
+        width: 16px;
+        height: 16px;
+        border-radius: 3px;
+        background: root.on ? Theme.accent : (root.hovered ? Theme.wash : transparent);
+        border-width: root.on ? 0px : 1.5px;
+        border-color: Theme.faint;
+        if root.on: Path {
+            x: 2.5px;
+            y: 2.5px;
+            width: 11px;
+            height: 11px;
+            viewbox-width: 12;
+            viewbox-height: 12;
+            commands: "M 2 6.5 L 5 9.5 L 10.5 3";
+            stroke: Theme.on-accent;
+            stroke-width: 2px;
+            stroke-line-cap: round;
+            stroke-line-join: round;
+            fill: transparent;
+        }
+    }
+
+    // The one filled button on a page: the action the page exists for.
+    component Primary inherits Pressable {
+        in property <string> label;
+        in property <string> glyph;
+        // Ink instead of the accent: the confirming, destructive step.
+        in property <bool> ink;
+        accessible-label: root.label;
+        height: 34px;
+        border-radius: 6px;
+        opacity: root.enabled ? 1 : 0.45;
+        background: root.ink ? (root.hovered ? Theme.soft : Theme.text) : (root.hovered ? Theme.accent.darker(0.12) : Theme.accent);
+        HorizontalLayout {
+            padding-left: root.glyph == "" ? 16px : 13px;
+            padding-right: 16px;
+            spacing: 7px;
+            if root.glyph != "": VerticalLayout {
+                alignment: center;
+                Glyph { d: root.glyph; tint: root.ink ? Theme.ground : Theme.on-accent; width: 14px; height: 14px; }
+            }
+            Text {
+                text: root.label;
+                vertical-alignment: center;
+                font-size: 12px;
+                font-weight: 600;
+                color: root.ink ? Theme.ground : Theme.on-accent;
+            }
+        }
+    }
+
+    // A drive as levels under its ceiling: kept, can be cleaned, selected, free.
+    component Level inherits Rectangle {
+        in property <CleanDrive> d;
+        in property <bool> scanning;
+        height: 40px;
+        Rectangle { y: 14px; height: 16px; border-radius: 3px; border-width: 1px; border-color: Theme.hair; }
+        Rectangle {
+            x: 0;
+            y: 14px;
+            height: 16px;
+            width: parent.width * (root.scanning ? root.d.used : root.d.kept);
+            border-radius: 3px;
+            background: Theme.soft.with-alpha(0.2);
+        }
+        if !root.scanning: Rectangle {
+            x: parent.width * root.d.kept;
+            y: 14px;
+            height: 16px;
+            width: parent.width * root.d.can;
+            background: Theme.accent.with-alpha(0.22);
+            border-width: 1px;
+            border-color: Theme.accent.with-alpha(0.45);
+        }
+        if !root.scanning: Rectangle {
+            x: parent.width * (root.d.used - root.d.sel);
+            y: 14px;
+            height: 16px;
+            width: parent.width * root.d.sel;
+            background: Theme.accent.with-alpha(0.78);
+        }
+        Rectangle { x: parent.width * 0.75; y: 32px; width: 1px; height: 5px; background: Theme.warn.with-alpha(0.75); }
+        Rectangle { x: parent.width * 0.95; y: 32px; width: 1px; height: 5px; background: Theme.crit.with-alpha(0.75); }
+        // The ceiling.
+        Path {
+            x: parent.width - 1px;
+            y: 2px;
+            width: 1px;
+            height: parent.height - 4px;
+            viewbox-width: 1;
+            viewbox-height: 36;
+            commands: "M 0.5 0 L 0.5 36";
+            stroke: Theme.text.with-alpha(0.55);
+            stroke-width: 1px;
+            stroke-dash-array: [3px, 3px];
+        }
+        // Where the level drops to after cleaning.
+        if !root.scanning && root.d.sel > 0.0005: Rectangle {
+            x: parent.width * (root.d.used - root.d.sel);
+            y: 5.5px;
+            width: parent.width * root.d.sel;
+            height: 1px;
+            background: Theme.accent.with-alpha(0.6);
+        }
+        if !root.scanning && root.d.sel > 0.0005: Rectangle {
+            x: parent.width * (root.d.used - root.d.sel) - 4px;
+            y: 2px;
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            background: Theme.raised;
+            border-width: 1.5px;
+            border-color: Theme.accent;
+        }
+        Rectangle { x: parent.width * root.d.used - 0.5px; y: 10px; width: 1px; height: 20px; background: Theme.text.with-alpha(0.35); }
+        Rectangle {
+            x: parent.width * root.d.used - 4px;
+            y: 2px;
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            background: Theme.raised;
+            border-width: 1.5px;
+            border-color: Theme.text;
+        }
+    }
+
+    // Click: the lists below show only this drive. Again: all drives.
+    component DriveLine inherits Pressable {
+        in property <CleanDrive> d;
+        in property <bool> first;
+        in property <bool> scanning;
+        enabled: !root.scanning;
+        accessible-label: "Show only " + root.d.name;
+        accessible-checkable: true;
+        accessible-checked: root.d.on;
+        background: root.d.on ? Theme.lit : (root.hovered && !root.scanning ? Theme.wash : Colors.transparent);
+        if !root.first: Rectangle { y: 0; height: 1px; background: Theme.hair; }
+        if root.d.on: Rectangle { x: 0; y: 12px; width: 2px; height: parent.height - 24px; border-radius: 1px; background: Theme.accent; }
+        HorizontalLayout {
+            padding-left: 18px;
+            padding-right: 18px;
+            padding-top: 14px;
+            padding-bottom: 14px;
+            spacing: 16px;
+            VerticalLayout {
+                alignment: center;
+                width: 110px;
+                Text { text: root.d.name; font-size: 13px; font-weight: 600; color: Theme.text; }
+                Text { text: root.d.sub; font-size: 11px; color: Theme.muted; overflow: elide; }
+            }
+            VerticalLayout { alignment: center; horizontal-stretch: 1; Level { d: root.d; scanning: root.scanning; } }
+            VerticalLayout {
+                alignment: center;
+                width: 180px;
+                spacing: 2px;
+                Text {
+                    text: root.d.value;
+                    horizontal-alignment: right;
+                    font-family: "Segoe UI Variable Display";
+                    font-size: 24px;
+                    font-weight: 600;
+                    color: Levels.color(root.d.level);
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: 5px;
+                    Text { text: root.d.note; font-size: 11px; color: Theme.muted; }
+                    if root.d.after != "": Text { text: root.d.after; font-size: 11px; font-weight: 600; color: Theme.accent; }
+                }
+            }
+        }
+    }
+
+    // A framed group: a title, a summary, and room for a control at the right.
+    component CleanGroup inherits Rectangle {
+        in property <string> title;
+        in property <string> sum;
+        in property <string> seg-key;
+        in property <[string]> seg-options;
+        in property <string> seg-label;
+        border-radius: 10px;
+        background: Theme.raised;
+        border-width: 1px;
+        border-color: Theme.hair;
+        VerticalLayout {
+            Rectangle {
+                height: 48px;
+                HorizontalLayout {
+                    padding-left: 18px;
+                    padding-right: 8px;
+                    spacing: 12px;
+                    Text { text: root.title; vertical-alignment: center; font-size: 13px; font-weight: 600; color: Theme.text; }
+                    Text { text: root.sum; vertical-alignment: center; font-size: 12px; color: Theme.muted; overflow: elide; horizontal-stretch: 1; }
+                    if root.seg-key != "": Text { text: root.seg-label; vertical-alignment: center; font-size: 12px; color: Theme.muted; }
+                    if root.seg-key != "": VerticalLayout {
+                        alignment: center;
+                        Segmented { key: root.seg-key; label: root.seg-label; options: root.seg-options; width: 240px; }
+                    }
+                }
+                Rectangle { y: parent.height - 1px; height: 1px; background: Theme.hair; }
+            }
+            @children
+        }
+    }
+
+    component CleanItem inherits Rectangle {
+        in property <CleanRow> r;
+        in property <bool> first;
+        in property <bool> why;
+        callback toggle(int);
+        callback act(int);
+        min-height: 52px;
+        if !root.first: Rectangle { y: 0; height: 1px; background: Theme.hair; }
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 14px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                width: 18px;
+                if root.r.tick: Tick { on: root.r.on; label: root.r.name; clicked => { root.toggle(root.r.index); } }
+            }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                spacing: 1px;
+                Text { text: root.r.name; font-size: 13px; color: Theme.text; overflow: elide; }
+                if root.r.note != "": Text { text: root.r.note; font-size: 11px; color: Theme.muted; overflow: elide; }
+            }
+            if root.why: VerticalLayout {
+                alignment: center;
+                width: 230px;
+                Text { text: root.r.why1; font-size: 11px; color: Theme.soft; horizontal-alignment: right; overflow: elide; }
+                if root.r.why2 != "": Text { text: root.r.why2; font-size: 11px; color: Theme.muted; horizontal-alignment: right; overflow: elide; }
+            }
+            VerticalLayout {
+                alignment: center;
+                width: 110px;
+                Text {
+                    text: root.r.size;
+                    horizontal-alignment: right;
+                    font-family: "Segoe UI Variable Display";
+                    font-size: 14px;
+                    font-weight: 600;
+                    color: root.r.on || !root.r.tick ? Theme.text : Theme.muted;
+                }
+                if root.r.what != "": Text { text: root.r.what; font-size: 11px; color: Theme.muted; horizontal-alignment: right; overflow: elide; }
+            }
+            if root.r.action != "": VerticalLayout {
+                alignment: center;
+                Button { label: root.r.action; glyph: root.r.action == "Storage settings" ? Glyphs.external : Glyphs.folder; clicked => { root.act(root.r.index); } }
+            }
+        }
+    }
+
+    // A note under a group: a small mark and a line of explanation.
+    component GroupNote inherits Rectangle {
+        in property <string> text;
+        in property <string> glyph: Glyphs.shield;
+        Rectangle { y: 0; height: 1px; background: Theme.hair; }
+        HorizontalLayout {
+            padding-left: 18px;
+            padding-right: 18px;
+            padding-top: 12px;
+            padding-bottom: 12px;
+            spacing: 10px;
+            VerticalLayout { alignment: start; padding-top: 1px; Glyph { d: root.glyph; width: 14px; height: 14px; tint: Theme.muted; } }
+            Text { text: root.text; font-size: 12px; color: Theme.muted; wrap: word-wrap; horizontal-stretch: 1; }
+        }
+    }
+
+    // A full-width line that opens or closes a list below it.
+    component MoreLine inherits Pressable {
+        in property <string> label;
+        in property <bool> open;
+        accessible-label: root.label;
+        height: 40px;
+        background: root.hovered ? Theme.wash : transparent;
+        Rectangle { y: 0; height: 1px; background: Theme.hair; }
+        HorizontalLayout {
+            padding-left: 18px;
+            spacing: 8px;
+            VerticalLayout {
+                alignment: center;
+                Glyph { d: root.open ? Glyphs.up : Glyphs.down; width: 14px; height: 14px; tint: Theme.muted; }
+            }
+            Text { text: root.label; vertical-alignment: center; font-size: 12px; color: root.hovered ? Theme.text : Theme.muted; horizontal-stretch: 1; }
+        }
+    }
+
     export component SettingsWindow inherits Window {
         title: "Headroom";
         default-font-family: "Segoe UI Variable Text";
@@ -1159,8 +1503,49 @@ slint::slint! {
         in property <[AccountView]> account-lines;
         in property <string> version;
         in property <string> contours;
+        // Clean up. State: 0 never scanned, 1 scanning, 2 results. Phase: 0 pick,
+        // 1 confirm, 2 cleaning, 3 done.
+        in property <int> clean-state;
+        in property <int> clean-phase;
+        in property <string> clean-sub;
+        in property <string> clean-value;
+        in property <string> clean-drive-list;
+        in property <[CleanDrive]> clean-drives;
+        in property <string> clean-filter;
+        in property <[CleanRow]> clean-safe;
+        in property <string> clean-safe-sum;
+        in property <string> clean-claude;
+        in property <[CleanRow]> clean-projects;
+        in property <string> clean-projects-sum;
+        in property <string> clean-more;
+        in property <bool> clean-all;
+        in property <[InUseRow]> clean-in-use;
+        in property <string> clean-in-use-title;
+        in property <[CleanRow]> clean-lfs;
+        in property <[CleanRow]> clean-review;
+        in property <string> clean-total;
+        in property <string> clean-per;
+        in property <bool> clean-any;
+        in property <string> clean-confirm;
+        in property <float> clean-progress;
+        in property <string> clean-progress-text;
+        in property <string> clean-now;
+        in property <string> clean-done;
+        in property <string> clean-done-note;
+        in property <string> clean-failed;
+        in-out property <bool> clean-show-in-use;
+        in-out property <bool> clean-show-failed;
         callback select(int);
         callback edit-section(int);
+        callback clean-scan();
+        callback clean-drive(int);
+        callback clean-stop();
+        callback clean-toggle(int);
+        callback clean-act(int);
+        callback clean-show-all();
+        callback clean-ask();
+        callback clean-go();
+        callback clean-cancel();
 
         HorizontalLayout {
             Rectangle {
@@ -1189,6 +1574,7 @@ slint::slint! {
                     RailItem { icon: root.claude-icon; tint: Theme.clay; name: "Claude Code"; value: root.claude-value; level: root.claude-level; selected: root.page == 1; clicked => { root.select(1); } }
                     RailItem { icon: root.codex-icon; tint: Theme.text; name: "Codex"; value: root.codex-value; level: root.codex-level; selected: root.page == 2; clicked => { root.select(2); } }
                     RailItem { icon: root.ram-icon; tint: Theme.soft; name: "This PC"; value: root.pc-value; level: root.pc-level; selected: root.page == 3; clicked => { root.select(3); } }
+                    RailItem { glyph: Glyphs.eraser; name: "Clean up"; value: root.clean-value; selected: root.page == 6; clicked => { root.select(6); } }
                     Rectangle {
                         height: 21px;
                         Rectangle { x: 6px; width: parent.width - 12px; height: 1px; background: Theme.hair; }
@@ -1223,6 +1609,7 @@ slint::slint! {
                     stroke-width: 1px;
                     fill: transparent;
                 }
+                VerticalLayout {
                 ScrollView {
                     content-width: self.visible-width;
                     VerticalLayout {
@@ -1502,7 +1889,247 @@ slint::slint! {
                             font-size: 11px;
                             color: Theme.faint;
                         }
+
+                        // Clean up.
+                        if root.page == 6: PageHead {
+                            title: "Clean up";
+                            sub: root.clean-sub;
+                            if root.clean-state == 2 && root.clean-filter != "": VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 0;
+                                Button { label: "Showing " + root.clean-filter + " only · show all drives"; glyph: Glyphs.close; ghost: true; clicked => { root.clean-drive(-1); } }
+                            }
+                            if root.clean-state == 2 && root.clean-phase != 2: VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 0;
+                                Button { label: "Scan again"; glyph: Glyphs.refresh; ghost: true; clicked => { root.clean-scan(); } }
+                            }
+                            if root.clean-state == 1: VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 0;
+                                Button { label: "Stop"; glyph: Glyphs.close; clicked => { root.clean-stop(); } }
+                            }
+                        }
+                        if root.page == 6 && root.clean-state == 0: HorizontalLayout {
+                            spacing: 16px;
+                            Rectangle {
+                                horizontal-stretch: 1;
+                                border-radius: 10px;
+                                background: Theme.raised;
+                                border-width: 1px;
+                                border-color: Theme.hair;
+                                VerticalLayout {
+                                    padding: 22px;
+                                    spacing: 8px;
+                                    alignment: start;
+                                    Text { text: "See what's filling your drives"; font-family: "Segoe UI Variable Display"; font-size: 18px; font-weight: 600; color: Theme.text; }
+                                    Text {
+                                        text: "Headroom counts every internal drive, then lists what can go: caches, leftovers, and the cache folders of projects you no longer use. You tick what to delete. Nothing is removed without you.";
+                                        font-size: 13px;
+                                        color: Theme.soft;
+                                        wrap: word-wrap;
+                                    }
+                                    HorizontalLayout {
+                                        padding-top: 10px;
+                                        alignment: start;
+                                        Primary { label: "Scan drives"; glyph: Glyphs.refresh; clicked => { root.clean-scan(); } }
+                                    }
+                                    Text { text: root.clean-drive-list; font-size: 12px; color: Theme.muted; wrap: word-wrap; }
+                                }
+                            }
+                            Rectangle {
+                                horizontal-stretch: 1;
+                                border-radius: 10px;
+                                background: Theme.raised;
+                                border-width: 1px;
+                                border-color: Theme.hair;
+                                VerticalLayout {
+                                    padding-top: 10px;
+                                    padding-bottom: 10px;
+                                    alignment: start;
+                                    for l in [
+                                        { g: Glyphs.check, ok: true, t: "Temp files, crash dumps, the Recycle Bin", n: "Ticked for you" },
+                                        { g: Glyphs.check, ok: true, t: "Package caches, old Codex logs, shader caches", n: "Listed, you decide" },
+                                        { g: Glyphs.check, ok: true, t: "Cache folders of projects you no longer use", n: "Library, node_modules, target, build. Projects opened, committed to or edited lately are left out." },
+                                        { g: Glyphs.close, ok: false, t: "Your files, Downloads, backups, games, Windows", n: "Sizes only. Headroom never deletes them." },
+                                        { g: Glyphs.close, ok: false, t: "Network drives and USB sticks", n: "Not scanned" },
+                                    ]: HorizontalLayout {
+                                        padding-left: 18px;
+                                        padding-right: 18px;
+                                        padding-top: 8px;
+                                        padding-bottom: 8px;
+                                        spacing: 10px;
+                                        VerticalLayout { alignment: start; padding-top: 2px; Glyph { d: l.g; width: 15px; height: 15px; tint: l.ok ? Theme.accent : Theme.muted; } }
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            Text { text: l.t; font-size: 12.5px; color: Theme.soft; wrap: word-wrap; }
+                                            Text { text: l.n; font-size: 11.5px; color: Theme.muted; wrap: word-wrap; }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if root.page == 6 && root.clean-state >= 1: Rectangle {
+                            border-radius: 10px;
+                            background: Theme.raised;
+                            border-width: 1px;
+                            border-color: Theme.hair;
+                            VerticalLayout {
+                                for d[i] in root.clean-drives: DriveLine {
+                                    d: d;
+                                    first: i == 0;
+                                    scanning: root.clean-state == 1;
+                                    clicked => { root.clean-drive(d.letter); }
+                                }
+                                if root.clean-state == 2: Rectangle {
+                                    height: 36px;
+                                    Rectangle { y: 0; height: 1px; background: Theme.hair; }
+                                    HorizontalLayout {
+                                        padding-left: 18px;
+                                        spacing: 18px;
+                                        for k in [
+                                            { t: "Kept", c: Theme.soft.with-alpha(0.2), b: Colors.transparent },
+                                            { t: "Can be cleaned", c: Theme.accent.with-alpha(0.22), b: Theme.accent.with-alpha(0.45) },
+                                            { t: "Selected", c: Theme.accent.with-alpha(0.78), b: Colors.transparent },
+                                            { t: "Free, up to the ceiling", c: Colors.transparent, b: Theme.edge },
+                                        ]: HorizontalLayout {
+                                            spacing: 7px;
+                                            VerticalLayout { alignment: center; Rectangle { width: 16px; height: 8px; border-radius: 2px; background: k.c; border-width: 1px; border-color: k.b; } }
+                                            Text { text: k.t; vertical-alignment: center; font-size: 11px; color: Theme.muted; }
+                                        }
+                                        Rectangle { horizontal-stretch: 1; }
+                                    }
+                                }
+                            }
+                        }
+                        if root.page == 6 && root.clean-state == 2 && root.clean-show-failed && root.clean-failed != "": CleanGroup {
+                            title: "Couldn't delete";
+                            sum: "Usually files in use. They stay where they are.";
+                            HorizontalLayout {
+                                padding: 18px;
+                                padding-top: 12px;
+                                Text { text: root.clean-failed; font-family: "Cascadia Code"; font-size: 11px; color: Theme.muted; wrap: word-wrap; }
+                            }
+                        }
+                        if root.page == 6 && root.clean-state == 2 && root.clean-safe.length > 0: CleanGroup {
+                            title: "Safe to clean";
+                            sum: root.clean-safe-sum;
+                            seg-key: "CleanCodexDays";
+                            seg-label: "Codex logs older than";
+                            seg-options: ["8 days", "30 days", "90 days"];
+                            for r[i] in root.clean-safe: CleanItem { r: r; first: i == 0; toggle(n) => { root.clean-toggle(n); } }
+                            if root.clean-claude != "": GroupNote { text: root.clean-claude; }
+                        }
+                        if root.page == 6 && root.clean-state == 2: CleanGroup {
+                            title: "Unused projects";
+                            sum: root.clean-projects-sum;
+                            seg-key: "CleanIdleDays";
+                            seg-label: "Unused for";
+                            seg-options: ["14 days", "30 days", "90 days"];
+                            for r[i] in root.clean-projects: CleanItem { r: r; first: i == 0; why: true; toggle(n) => { root.clean-toggle(n); } }
+                            if root.clean-projects.length == 0: HorizontalLayout {
+                                padding: 18px;
+                                Text { text: "Every project Headroom found is in use."; font-size: 12px; color: Theme.muted; }
+                            }
+                            if root.clean-more != "": MoreLine {
+                                label: root.clean-more;
+                                open: root.clean-all;
+                                clicked => { root.clean-show-all(); }
+                            }
+                            if root.clean-in-use.length > 0: MoreLine {
+                                label: root.clean-in-use-title;
+                                open: root.clean-show-in-use;
+                                clicked => { root.clean-show-in-use = !root.clean-show-in-use; }
+                            }
+                            if root.clean-show-in-use: VerticalLayout {
+                                padding-left: 18px;
+                                padding-right: 18px;
+                                padding-bottom: 8px;
+                                for u[i] in root.clean-in-use: Rectangle {
+                                    height: 30px;
+                                    if i > 0: Rectangle { y: 0; height: 1px; background: Theme.hair; }
+                                    HorizontalLayout {
+                                        spacing: 12px;
+                                        Text { text: u.name; vertical-alignment: center; font-size: 12px; font-weight: 600; color: Theme.soft; width: 170px; overflow: elide; }
+                                        Text { text: u.path; vertical-alignment: center; font-size: 11px; color: Theme.muted; overflow: elide; horizontal-stretch: 1; }
+                                        Text { text: u.reason; vertical-alignment: center; font-size: 12px; color: Theme.muted; }
+                                    }
+                                }
+                            }
+                            GroupNote {
+                                text: "Only the cache folder goes: Library, node_modules, target, build. Source, Assets, Builds and git history stay, and the cache is rebuilt the next time the project opens. A project counts as in use if Unity Hub opened it, you committed to it or edited it within the chosen time, or it's open now.";
+                            }
+                        }
+                        if root.page == 6 && root.clean-state == 2 && root.clean-lfs.length > 0: CleanGroup {
+                            title: "Git LFS copies";
+                            sum: "Unused repositories only. git lfs prune keeps what the checkout and unpushed commits need.";
+                            for r[i] in root.clean-lfs: CleanItem { r: r; first: i == 0; toggle(n) => { root.clean-toggle(n); } }
+                        }
+                        if root.page == 6 && root.clean-state == 2 && root.clean-review.length > 0: CleanGroup {
+                            title: "Review yourself";
+                            sum: "Big, but Headroom can't tell what's safe here. Nothing in this list is deleted.";
+                            for r[i] in root.clean-review: CleanItem { r: r; first: i == 0; act(n) => { root.clean-act(n); } }
+                        }
                     }
+                }
+                // Clean up's action bar, under the scrolling list.
+                if root.page == 6 && root.clean-state == 2: Rectangle {
+                    height: 68px;
+                    background: Theme.raised;
+                    Rectangle { y: 0; height: 1px; background: Theme.hair; }
+                    HorizontalLayout {
+                        padding-left: 32px;
+                        padding-right: 32px;
+                        spacing: 18px;
+                        if root.clean-phase == 0: VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Text { text: root.clean-total + " selected"; font-family: "Segoe UI Variable Display"; font-size: 20px; font-weight: 600; color: Theme.text; }
+                            Text { text: root.clean-per; font-size: 12px; color: Theme.muted; overflow: elide; }
+                        }
+                        if root.clean-phase == 0: VerticalLayout {
+                            alignment: center;
+                            Primary { label: "Clean " + root.clean-total; glyph: Glyphs.eraser; enabled: root.clean-any; clicked => { root.clean-ask(); } }
+                        }
+                        if root.clean-phase == 1: Text {
+                            text: root.clean-confirm;
+                            vertical-alignment: center;
+                            font-size: 12px;
+                            color: Theme.soft;
+                            wrap: word-wrap;
+                            horizontal-stretch: 1;
+                        }
+                        if root.clean-phase == 1: VerticalLayout { alignment: center; Button { label: "Cancel"; clicked => { root.clean-cancel(); } } }
+                        if root.clean-phase == 1: VerticalLayout { alignment: center; Primary { label: "Delete " + root.clean-total; ink: true; clicked => { root.clean-go(); } } }
+                        if root.clean-phase == 2: VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            spacing: 6px;
+                            Text { text: root.clean-progress-text; font-family: "Segoe UI Variable Display"; font-size: 16px; font-weight: 600; color: Theme.text; }
+                            Rectangle {
+                                height: 4px;
+                                border-radius: 2px;
+                                background: Theme.hair;
+                                Rectangle { x: 0; width: parent.width * clamp(root.clean-progress, 0, 1); border-radius: 2px; background: Theme.accent; }
+                            }
+                            Text { text: root.clean-now; font-size: 11px; color: Theme.muted; overflow: elide; }
+                        }
+                        if root.clean-phase == 2: VerticalLayout { alignment: center; Button { label: "Stop"; glyph: Glyphs.close; clicked => { root.clean-stop(); } } }
+                        if root.clean-phase == 3: VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Text { text: root.clean-done; font-family: "Segoe UI Variable Display"; font-size: 20px; font-weight: 600; color: Theme.accent; overflow: elide; }
+                            Text { text: root.clean-done-note; font-size: 12px; color: Theme.muted; overflow: elide; }
+                        }
+                        if root.clean-phase == 3 && root.clean-failed != "": VerticalLayout {
+                            alignment: center;
+                            Link { label: root.clean-show-failed ? "Hide the list" : "Show what stayed"; clicked => { root.clean-show-failed = !root.clean-show-failed; } }
+                        }
+                        if root.clean-phase == 3: VerticalLayout { alignment: center; Button { label: "Done"; clicked => { root.clean-cancel(); } } }
+                    }
+                }
                 }
             }
         }
@@ -1538,7 +2165,7 @@ thread_local! {
 
 pub fn run() {
     unsafe {
-        // One window: a second double-click brings the open one forward.
+        // One window: a second click brings the open one forward.
         CreateMutexW(null(), 0, w!("Local\\Headroom.Settings"));
         if GetLastError() == ERROR_ALREADY_EXISTS {
             let open = FindWindowW(null(), TITLE);
@@ -1595,6 +2222,9 @@ pub fn run() {
         tell_widget(WM_APP_RELOAD);
         if let Some(ui) = weak.upgrade() {
             edit(&ui, ui.get_edit());
+            if key.starts_with("Clean") {
+                clean_views(&ui);
+            }
         }
     });
     api.on_refresh_now(|| tell_widget(WM_APP_REFRESH));
@@ -1618,6 +2248,19 @@ pub fn run() {
     usage_views(&ui);
     pc_views(&ui);
     edit(&ui, 0);
+    wire_clean(&ui);
+    // `--page N`: the page to open on (the widget passes the clicked section's).
+    let args: Vec<String> = std::env::args().collect();
+    if let Some(n) = args.iter().position(|a| a == "--page").and_then(|i| args.get(i + 1)?.parse().ok()) {
+        ui.set_page(n);
+    }
+    let weak = ui.as_weak();
+    let clean_timer = slint::Timer::default();
+    clean_timer.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(300), move || {
+        if let Some(ui) = weak.upgrade() {
+            clean_tick(&ui);
+        }
+    });
     when_shown(ui.as_weak(), 100);
     // Keep RAM and CPU moving, pick up new fetches and changes made from the widget's menu.
     let weak = ui.as_weak();
@@ -2294,6 +2937,507 @@ fn ui_set(key: &str, v: u32) {
 fn drive_bit(key: &str) -> Option<u32> {
     let letter = key.strip_prefix("Drive:")?.bytes().next()?;
     letter.is_ascii_uppercase().then(|| 1 << (letter - b'A'))
+}
+
+// ---------- Clean up ----------
+
+/// Unused-project and Codex-log choices, by segmented index.
+const IDLE_DAYS: [i64; 3] = [14, 30, 90];
+const CODEX_DAYS: [i64; 3] = [8, 30, 90];
+/// Unused projects listed before "Show all".
+const PROJECTS_SHOWN: usize = 8;
+
+/// The Clean up page's state: the last scan, the user's own ticks, any work running.
+#[derive(Default)]
+struct Clean {
+    report: Option<cleanup::Report>,
+    /// Ticks the user changed, by item index; None keeps the default.
+    user: Vec<Option<bool>>,
+    progress: std::sync::Arc<cleanup::Progress>,
+    /// Drives (letter, label, total, free) while a scan runs.
+    scanning: Option<Vec<(u8, String, u64, u64)>>,
+    /// 0 pick, 1 confirm, 2 cleaning, 3 done.
+    phase: i32,
+    /// Bytes picked when cleaning started.
+    picked: u64,
+    /// Free space gained, things that stayed.
+    done: Option<(u64, Vec<String>)>,
+    all: bool,
+    /// The drive the lists are narrowed to (letter index).
+    filter: Option<u8>,
+}
+
+thread_local! {
+    static CLEAN: std::cell::RefCell<Clean> = std::cell::RefCell::new(Clean::default());
+}
+
+fn idle_days() -> i64 {
+    IDLE_DAYS[(setting("CleanIdleDays") as usize).min(2)]
+}
+
+fn codex_days() -> i64 {
+    CODEX_DAYS[(setting("CleanCodexDays") as usize).min(2)]
+}
+
+/// Projects and their LFS copies in use are left out entirely.
+fn left_out(it: &cleanup::Item, now: i64) -> bool {
+    matches!(it.group, cleanup::Group::Project | cleanup::Group::Lfs) && it.in_use(now, idle_days())
+}
+
+/// Whether item `i` is ticked: the user's choice, else its default.
+fn ticked(c: &Clean, i: usize, now: i64) -> bool {
+    let Some(r) = &c.report else { return false };
+    let it = &r.items[i];
+    if c.filter.is_some_and(|d| d != it.drive) {
+        return false;
+    }
+    if it.group == cleanup::Group::Review || left_out(it, now) || it.bytes(now, codex_days()) == 0 {
+        return false;
+    }
+    c.user.get(i).copied().flatten().unwrap_or(it.default_on && it.group == cleanup::Group::Safe)
+}
+
+fn drive_name(letter: u8) -> String {
+    format!("{}:", (b'A' + letter) as char)
+}
+
+/// Everything the page shows, from CLEAN.
+fn clean_views(ui: &SettingsWindow) {
+    use cleanup::Group;
+    let now = cleanup::now();
+    let codex = codex_days();
+    CLEAN.with(|c| {
+        let c = &*c.borrow();
+        ui.set_clean_phase(c.phase);
+        ui.set_clean_all(c.all);
+        if let Some(drives) = &c.scanning {
+            ui.set_clean_state(1);
+            ui.set_clean_value("".into());
+            scan_progress(ui, c, drives);
+            return;
+        }
+        let Some(r) = &c.report else {
+            ui.set_clean_state(0);
+            ui.set_clean_value("".into());
+            ui.set_clean_sub("Find what's filling your drives".into());
+            let list: Vec<String> = cleanup::fixed_drives()
+                .iter()
+                .map(|(l, label, total, free)| format!("{} {label} · {} free of {}", drive_name(*l), size_text(*free), size_text(*total)))
+                .collect();
+            ui.set_clean_drive_list(list.join("\n").into());
+            return;
+        };
+        ui.set_clean_state(2);
+        ui.set_clean_filter(c.filter.map(drive_name).unwrap_or_default().into());
+        ui.set_clean_sub(format!("Scanned {} · took {}", cleanup::ago(now, r.at), took(r.took)).into());
+        let size = |i: usize| r.items[i].bytes(now, codex);
+        let row = |i: usize| {
+            let it = &r.items[i];
+            let review = it.group == Group::Review;
+            let (why1, why2) = if it.group == Group::Project { it.reasons(now) } else { Default::default() };
+            let note = match it.group {
+                Group::Project | Group::Lfs => it.path.display().to_string(),
+                _ => it.note.clone(),
+            };
+            CleanRow {
+                index: i as i32,
+                name: it.name.as_str().into(),
+                note: note.into(),
+                why1: why1.into(),
+                why2: why2.into(),
+                size: size_text(size(i)).into(),
+                what: it.what.as_str().into(),
+                on: ticked(c, i, now),
+                tick: !review,
+                action: match it.action {
+                    cleanup::Action::Open => "Open folder",
+                    cleanup::Action::Storage => "Storage settings",
+                    _ => "",
+                }
+                .into(),
+            }
+        };
+        let of = |g: Group| -> Vec<usize> {
+            let mut v: Vec<usize> = (0..r.items.len())
+                .filter(|&i| r.items[i].group == g && !left_out(&r.items[i], now) && size(i) > 0)
+                .filter(|&i| c.filter.is_none_or(|d| d == r.items[i].drive))
+                .collect();
+            v.sort_by_key(|&i| std::cmp::Reverse(size(i)));
+            v
+        };
+        let sum = |v: &[usize]| v.iter().map(|&i| size(i)).sum::<u64>();
+
+        let safe = of(Group::Safe);
+        ui.set_clean_safe_sum(format!("{} · caches rebuild by themselves", size_text(sum(&safe))).into());
+        sync(ui.get_clean_safe(), safe.iter().map(|&i| row(i)).collect(), |m| ui.set_clean_safe(m));
+        ui.set_clean_claude(
+            if r.claude_bytes > 0 {
+                format!("Claude Code transcripts ({}) are left alone: they hold your session history.", size_text(r.claude_bytes))
+            } else {
+                String::new()
+            }
+            .into(),
+        );
+
+        let projects = of(Group::Project);
+        ui.set_clean_projects_sum(
+            format!("{} not used in {} days · {}", projects.len(), idle_days(), size_text(sum(&projects))).into(),
+        );
+        let shown = if c.all { projects.len() } else { projects.len().min(PROJECTS_SHOWN) };
+        sync(ui.get_clean_projects(), projects[..shown].iter().map(|&i| row(i)).collect(), |m| ui.set_clean_projects(m));
+        ui.set_clean_more(
+            if projects.len() <= PROJECTS_SHOWN {
+                String::new()
+            } else if c.all {
+                "Show fewer".into()
+            } else {
+                format!("Show {} more", projects.len() - PROJECTS_SHOWN)
+            }
+            .into(),
+        );
+        let mut busy: Vec<usize> =
+            (0..r.items.len())
+                .filter(|&i| r.items[i].group == Group::Project && left_out(&r.items[i], now))
+                .filter(|&i| c.filter.is_none_or(|d| d == r.items[i].drive))
+                .collect();
+        busy.sort_by_key(|&i| std::cmp::Reverse(r.items[i].bytes(now, codex)));
+        let busy_bytes: u64 = busy.iter().map(|&i| r.items[i].bytes(now, codex)).sum();
+        ui.set_clean_in_use_title(
+            format!("Left out: {} projects in use · {}", busy.len(), size_text(busy_bytes)).into(),
+        );
+        let in_use: Vec<InUseRow> = busy
+            .iter()
+            .map(|&i| {
+                let it = &r.items[i];
+                InUseRow {
+                    name: it.name.as_str().into(),
+                    path: it.path.display().to_string().into(),
+                    reason: in_use_reason(it, now).into(),
+                }
+            })
+            .collect();
+        sync(ui.get_clean_in_use(), in_use, |m| ui.set_clean_in_use(m));
+
+        let lfs = of(Group::Lfs);
+        sync(ui.get_clean_lfs(), lfs.iter().map(|&i| row(i)).collect(), |m| ui.set_clean_lfs(m));
+        let review = of(Group::Review);
+        sync(ui.get_clean_review(), review.iter().map(|&i| row(i)).collect(), |m| ui.set_clean_review(m));
+
+        // What's picked, per drive.
+        let picked: Vec<usize> = (0..r.items.len()).filter(|&i| ticked(c, i, now)).collect();
+        let total = sum(&picked);
+        let can_all: u64 = [&safe, &projects, &lfs].iter().map(|v| sum(v)).sum();
+        ui.set_clean_value(if can_all > 0 { size_text(can_all).into() } else { "".into() });
+        ui.set_clean_total(size_text(total).into());
+        ui.set_clean_any(total > 0);
+        let mut per = Vec::new();
+        let mut drives = Vec::new();
+        for d in &r.drives {
+            let on = |v: &[usize]| v.iter().filter(|&&i| r.items[i].drive == d.letter).map(|&i| size(i)).sum::<u64>();
+            let sel = on(&picked);
+            let can = on(&safe) + on(&projects) + on(&lfs);
+            if sel > 0 {
+                per.push(format!("{} {}", drive_name(d.letter), size_text(sel)));
+            }
+            let used = d.total.saturating_sub(d.free);
+            let f = |b: u64| (b as f64 / d.total.max(1) as f64) as f32;
+            let p = used as f64 * 100.0 / d.total.max(1) as f64;
+            drives.push(CleanDrive {
+                letter: d.letter as i32,
+                on: c.filter == Some(d.letter),
+                name: drive_name(d.letter).into(),
+                sub: d.label.as_str().into(),
+                value: pct(p).into(),
+                level: level(p),
+                note: format!("{} free", size_text(d.free)).into(),
+                after: if sel > 0 { format!("{} after", size_text(d.free + sel)).into() } else { "".into() },
+                kept: f(used.saturating_sub(can)),
+                can: f(can.min(used)),
+                sel: f(sel.min(used)),
+                used: f(used),
+            });
+        }
+        sync(ui.get_clean_drives(), drives, |m| ui.set_clean_drives(m));
+        ui.set_clean_per(
+            if per.is_empty() { "Tick what to delete".to_string() } else { per.join(" · ") }.into(),
+        );
+        ui.set_clean_confirm(
+            format!(
+                "Delete {} items, {}? Project caches come back the next time a project opens. Codex logs and the Recycle Bin are gone for good.",
+                picked.len(),
+                size_text(total)
+            )
+            .into(),
+        );
+        if c.phase == 2 {
+            clean_progress(ui, c);
+        }
+        if let Some((freed, failed)) = &c.done {
+            ui.set_clean_done(format!("Freed {}", size_text(*freed)).into());
+            ui.set_clean_done_note(
+                if failed.is_empty() {
+                    "Measured from free space.".to_string()
+                } else {
+                    format!("Measured from free space. {} files or folders stayed: in use or not allowed.", failed.len())
+                }
+                .into(),
+            );
+            ui.set_clean_failed(failed.iter().take(60).cloned().collect::<Vec<_>>().join("\n").into());
+        } else {
+            ui.set_clean_failed("".into());
+        }
+    });
+}
+
+fn took(s: i64) -> String {
+    if s < 90 { format!("{s} s") } else { format!("{} min", (s + 30) / 60) }
+}
+
+/// Drives filling up as the scan counts them.
+fn scan_progress(ui: &SettingsWindow, c: &Clean, drives: &[(u8, String, u64, u64)]) {
+    use std::sync::atomic::Ordering::Relaxed;
+    let p = &c.progress;
+    let mut counted_all = 0;
+    let mut used_all = 0;
+    let rows: Vec<CleanDrive> = drives
+        .iter()
+        .map(|(l, label, total, free)| {
+            let counted = p.counted[*l as usize].load(Relaxed);
+            let used = total.saturating_sub(*free);
+            counted_all += counted.min(used);
+            used_all += used;
+            CleanDrive {
+                letter: *l as i32,
+                on: false,
+                name: drive_name(*l).into(),
+                sub: label.as_str().into(),
+                value: size_text(counted).into(),
+                level: 0,
+                note: format!("of {} used", size_text(used)).into(),
+                after: "".into(),
+                kept: 0.0,
+                can: 0.0,
+                sel: 0.0,
+                used: (counted.min(used) as f64 / (*total).max(1) as f64) as f32,
+            }
+        })
+        .collect();
+    sync(ui.get_clean_drives(), rows, |m| ui.set_clean_drives(m));
+    let at = p.now.lock().map(|n| n.clone()).unwrap_or_default();
+    ui.set_clean_sub(
+        format!("Scanning, {}% · {at}", (counted_all as f64 * 100.0 / used_all.max(1) as f64).round() as i64).into(),
+    );
+}
+
+fn clean_progress(ui: &SettingsWindow, c: &Clean) {
+    use std::sync::atomic::Ordering::Relaxed;
+    let done = c.progress.counted[0].load(Relaxed);
+    ui.set_clean_progress((done as f64 / c.picked.max(1) as f64) as f32);
+    ui.set_clean_progress_text(format!("Deleted {} of {}", size_text(done.min(c.picked)), size_text(c.picked)).into());
+    ui.set_clean_now(c.progress.now.lock().map(|n| n.clone()).unwrap_or_default().into());
+}
+
+fn start_scan(ui: &SettingsWindow) {
+    let p = std::sync::Arc::new(cleanup::Progress::default());
+    CLEAN.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.scanning.is_some() || c.phase == 2 {
+            return;
+        }
+        c.progress = p.clone();
+        c.scanning = Some(cleanup::fixed_drives());
+        c.phase = 0;
+        c.done = None;
+    });
+    clean_views(ui);
+    let weak = ui.as_weak();
+    std::thread::spawn(move || {
+        let r = cleanup::scan(&p);
+        let stopped = p.stop.load(std::sync::atomic::Ordering::Relaxed);
+        if !stopped {
+            cleanup::save(&r);
+        }
+        let _ = slint::invoke_from_event_loop(move || {
+            CLEAN.with(|c| {
+                let mut c = c.borrow_mut();
+                c.scanning = None;
+                // A stopped scan is incomplete: keep the last full one.
+                if !stopped {
+                    c.user = vec![None; r.items.len()];
+                    c.report = Some(r);
+                }
+            });
+            if let Some(ui) = weak.upgrade() {
+                clean_views(&ui);
+            }
+        });
+    });
+}
+
+fn start_clean(ui: &SettingsWindow) {
+    let now = cleanup::now();
+    let codex = codex_days();
+    let p = std::sync::Arc::new(cleanup::Progress::default());
+    let Some((items, picked)) = CLEAN.with(|c| {
+        let mut c = c.borrow_mut();
+        let r = c.report.as_ref()?;
+        let picked: Vec<usize> = (0..r.items.len()).filter(|&i| ticked(&c, i, now)).collect();
+        let bytes = picked.iter().map(|&i| r.items[i].bytes(now, codex)).sum();
+        let items: Vec<cleanup::Item> = picked.iter().map(|&i| r.items[i].clone()).collect();
+        c.progress = p.clone();
+        c.picked = bytes;
+        c.phase = 2;
+        c.done = None;
+        Some((items, picked))
+    }) else {
+        return;
+    };
+    clean_views(ui);
+    let weak = ui.as_weak();
+    std::thread::spawn(move || {
+        let refs: Vec<&cleanup::Item> = items.iter().collect();
+        let freed = cleanup::clean(&refs, codex, &p);
+        let stopped = p.stop.load(std::sync::atomic::Ordering::Relaxed);
+        let failed = p.failed.lock().map(|f| f.clone()).unwrap_or_default();
+        let fresh = cleanup::fixed_drives();
+        let _ = slint::invoke_from_event_loop(move || {
+            CLEAN.with(|c| {
+                let mut c = c.borrow_mut();
+                let c = &mut *c;
+                if let Some(r) = c.report.as_mut() {
+                    // Cleaned items leave the list; after Stop, only those fully gone.
+                    let mut keep = vec![true; r.items.len()];
+                    for &i in &picked {
+                        keep[i] = stopped && r.items[i].targets.iter().any(|t| t.path.exists());
+                    }
+                    let mut k = keep.iter();
+                    r.items.retain(|_| *k.next().unwrap());
+                    let mut k = keep.iter();
+                    c.user.retain(|_| *k.next().unwrap());
+                    for d in r.drives.iter_mut() {
+                        if let Some(f) = fresh.iter().find(|f| f.0 == d.letter) {
+                            d.free = f.3;
+                        }
+                    }
+                    cleanup::save(r);
+                }
+                c.phase = 3;
+                c.done = Some((freed, failed));
+            });
+            if let Some(ui) = weak.upgrade() {
+                clean_views(&ui);
+            }
+        });
+    });
+}
+
+fn wire_clean(ui: &SettingsWindow) {
+    CLEAN.with(|c| {
+        let mut c = c.borrow_mut();
+        if let Some(r) = cleanup::load() {
+            c.user = vec![None; r.items.len()];
+            c.report = Some(r);
+        }
+    });
+    let weak = ui.as_weak();
+    ui.on_clean_scan(move || {
+        if let Some(ui) = weak.upgrade() {
+            start_scan(&ui);
+        }
+    });
+    ui.on_clean_stop(|| CLEAN.with(|c| c.borrow().progress.stop.store(true, std::sync::atomic::Ordering::Relaxed)));
+    let weak = ui.as_weak();
+    ui.on_clean_toggle(move |i| {
+        let now = cleanup::now();
+        CLEAN.with(|c| {
+            let mut c = c.borrow_mut();
+            let i = i as usize;
+            let on = ticked(&c, i, now);
+            if let Some(u) = c.user.get_mut(i) {
+                *u = Some(!on);
+            }
+        });
+        if let Some(ui) = weak.upgrade() {
+            clean_views(&ui);
+        }
+    });
+    ui.on_clean_act(|i| {
+        let it = CLEAN.with(|c| c.borrow().report.as_ref().and_then(|r| r.items.get(i as usize).cloned()));
+        match it {
+            Some(it) if it.action == cleanup::Action::Storage => open_url("ms-settings:storagesense"),
+            Some(it) => open_url(&it.path.to_string_lossy()),
+            None => {}
+        }
+    });
+    let weak = ui.as_weak();
+    ui.on_clean_drive(move |d| {
+        CLEAN.with(|c| {
+            let mut c = c.borrow_mut();
+            let d = u8::try_from(d).ok();
+            c.filter = if c.filter == d { None } else { d };
+        });
+        if let Some(ui) = weak.upgrade() {
+            clean_views(&ui);
+        }
+    });
+    let weak = ui.as_weak();
+    ui.on_clean_show_all(move || {
+        CLEAN.with(|c| {
+            let mut c = c.borrow_mut();
+            c.all = !c.all;
+        });
+        if let Some(ui) = weak.upgrade() {
+            clean_views(&ui);
+        }
+    });
+    let weak = ui.as_weak();
+    ui.on_clean_ask(move || {
+        CLEAN.with(|c| c.borrow_mut().phase = 1);
+        if let Some(ui) = weak.upgrade() {
+            clean_views(&ui);
+        }
+    });
+    let weak = ui.as_weak();
+    ui.on_clean_go(move || {
+        if let Some(ui) = weak.upgrade() {
+            start_clean(&ui);
+        }
+    });
+    let weak = ui.as_weak();
+    ui.on_clean_cancel(move || {
+        CLEAN.with(|c| {
+            let mut c = c.borrow_mut();
+            c.phase = 0;
+            c.done = None;
+        });
+        if let Some(ui) = weak.upgrade() {
+            ui.set_clean_show_failed(false);
+            clean_views(&ui);
+        }
+    });
+    clean_views(ui);
+}
+
+/// Progress while a scan or clean runs; quiet otherwise.
+fn clean_tick(ui: &SettingsWindow) {
+    CLEAN.with(|c| {
+        let c = &*c.borrow();
+        if let Some(d) = &c.scanning {
+            scan_progress(ui, c, d);
+        } else if c.phase == 2 {
+            clean_progress(ui, c);
+        }
+    });
+}
+
+/// The most recent sign a project is in use.
+fn in_use_reason(it: &cleanup::Item, now: i64) -> String {
+    if it.locked {
+        return "Open in Unity now".into();
+    }
+    let newest = it.hub.max(it.commit).max(it.edit);
+    let what = if newest == it.hub { "Opened in Unity Hub" } else if newest == it.commit { "Committed to" } else { "Edited" };
+    format!("{what} {}", cleanup::ago(now, newest))
 }
 
 #[cfg(test)]

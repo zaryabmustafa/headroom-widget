@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 
 mod api;
+mod cleanup;
 mod codex;
 mod history;
 mod http;
@@ -22,7 +23,7 @@ use windows_sys::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToTzSpeci
 use windows_sys::Win32::Globalization::{GetDateFormatEx, GetTimeFormatEx, TIME_NOSECONDS};
 use windows_sys::Win32::UI::Controls::*;
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetDoubleClickTime, TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT};
 use windows_sys::Win32::UI::Shell::{
     SHBrowseForFolderW, SHGetPathFromIDListW, ShellExecuteW, BIF_NEWDIALOGSTYLE, BIF_RETURNONLYFSDIRS,
     BROWSEINFOW,
@@ -45,7 +46,6 @@ const T_TICK: usize = 3; // refreshes tooltip countdowns
 const T_RAM: usize = 6; // samples memory use
 const RAM_EVERY_MS: u32 = 2000;
 const T_DRIVES: usize = 7; // samples disk space; disks fill slowly
-const T_CLICK: usize = 8; // on the widget: a single click, once no double-click follows
 const DRIVES_EVERY_MS: u32 = 60_000;
 /// Drives that fit in the section: one per group (the 5h / W / Fable slots).
 /// ponytail: more drives would need N groups per row in render.rs.
@@ -59,6 +59,7 @@ const ID_OPEN: usize = 2;
 const ID_EXIT: usize = 4;
 const ID_ADD_ACCOUNT: usize = 7;
 const ID_SETTINGS: usize = 9;
+const ID_CLEANUP: usize = 10;
 const ID_OPEN_CODEX: usize = 22;
 const ID_REMOVE_BASE: usize = 300; // + index into accounts
 const ID_SHOW_BASE: usize = 800; // + section index: show or hide that section
@@ -282,6 +283,10 @@ fn now() -> i64 {
 }
 
 fn main() {
+    if std::env::args().any(|a| a == "--scan") {
+        cleanup::print_scan();
+        return;
+    }
     if std::env::args().any(|a| a == "--settings") {
         settings_ui::run();
         return;
@@ -381,6 +386,8 @@ pub(crate) fn setting(key: &str) -> u32 {
         "FontSize" => DEFAULT_FONT_SIZE,
         "IconSize" => DEFAULT_ICON_SIZE,
         "AccountsPerColumn" => DEFAULT_PER_COL,
+        // Clean up: 30 days, by segmented index.
+        "CleanIdleDays" | "CleanCodexDays" => 1,
         _ => 0,
     }
 }
@@ -1312,11 +1319,12 @@ unsafe fn show_menu() {
         let text = wide(&format!("Remove {}", label.replace('&', "&&")));
         AppendMenuW(accounts, removable, ID_REMOVE_BASE + i, text.as_ptr());
     }
-    // Open first (bold, the double-click action), then Refresh; sections and accounts;
+    // Open first (bold, the click action), then Refresh; sections and accounts;
     // the usage pages; Exit last, closest to the taskbar where the menu opens.
-    AppendMenuW(menu, MF_STRING, ID_SETTINGS, w!("Open Headroom\tDouble-click"));
+    AppendMenuW(menu, MF_STRING, ID_SETTINGS, w!("Open Headroom\tClick"));
     SetMenuDefaultItem(menu, ID_SETTINGS as u32, 0);
     AppendMenuW(menu, MF_STRING, ID_REFRESH, w!("Refresh now"));
+    AppendMenuW(menu, MF_STRING, ID_CLEANUP, w!("Clean up drives…"));
     AppendMenuW(menu, MF_SEPARATOR, 0, null());
     AppendMenuW(menu, MF_POPUP, show as usize, w!("Show"));
     AppendMenuW(menu, MF_POPUP, accounts as usize, w!("Accounts"));
@@ -1351,7 +1359,8 @@ unsafe fn show_menu() {
         }
         ID_OPEN => open_usage_page(),
         ID_OPEN_CODEX => open_url(CODEX_USAGE_URL),
-        ID_SETTINGS => open_settings(),
+        ID_SETTINGS => open_settings(w!("--settings")),
+        ID_CLEANUP => open_settings(w!("--settings --page 6")),
         ID_EXIT => quit(),
         _ => {}
     }
@@ -1408,9 +1417,9 @@ unsafe fn refresh_menu(menu: HMENU) {
 }
 
 /// Opens the settings window: this exe again, in settings mode.
-fn open_settings() {
+fn open_settings(args: *const u16) {
     let exe = wide(&std::env::current_exe().unwrap_or_default().to_string_lossy());
-    unsafe { ShellExecuteW(null_mut(), w!("open"), exe.as_ptr(), w!("--settings"), null(), SW_SHOWNORMAL) };
+    unsafe { ShellExecuteW(null_mut(), w!("open"), exe.as_ptr(), args, null(), SW_SHOWNORMAL) };
 }
 
 /// Runs inside the menu's loop. A click on a setting applies it and updates
@@ -1562,13 +1571,6 @@ unsafe extern "system" fn ctl_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
     }
 }
 
-thread_local! {
-    /// Where the pending single click landed (its lParam).
-    static CLICK_AT: Cell<LPARAM> = const { Cell::new(0) };
-    /// The button-up that ends a double-click, which must not count as a click.
-    static CLICK_AFTER_DBL: Cell<bool> = const { Cell::new(false) };
-}
-
 unsafe extern "system" fn widget_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     match msg {
         WM_MOUSEACTIVATE => MA_NOACTIVATE as LRESULT,
@@ -1590,34 +1592,17 @@ unsafe extern "system" fn widget_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPAR
             ensure_widget();
             0
         }
+        // A click opens Headroom on the section's page; the second click of a
+        // double-click just brings the open window forward.
         WM_LBUTTONUP => {
-            // Wait out the double-click time: a double-click opens Headroom instead.
-            if !CLICK_AFTER_DBL.with(|c| c.replace(false)) {
-                CLICK_AT.with(|c| c.set(lp));
-                SetTimer(hwnd, T_CLICK, GetDoubleClickTime(), None);
-            }
-            0
-        }
-        WM_LBUTTONDBLCLK => {
-            KillTimer(hwnd, T_CLICK);
-            CLICK_AFTER_DBL.with(|c| c.set(true)); // its own button-up follows
-            open_settings();
-            0
-        }
-        WM_TIMER if wp == T_CLICK => {
-            KillTimer(hwnd, T_CLICK);
-            // The section under the cursor: its usage page, Task Manager for RAM/CPU, This PC for drives.
-            let lp = CLICK_AT.with(|c| c.get());
             let (x, y) = ((lp & 0xFFFF) as i16 as i32, ((lp >> 16) & 0xFFFF) as i16 as i32);
             let at = if with(|s| s.rendered.as_ref().is_some_and(|k| k.vertical)) { y } else { x };
-            match with(|s| s.sections.iter().find(|(end, _)| at < *end).map(|(_, p)| *p)) {
-                Some(CODEX) => open_url(CODEX_USAGE_URL),
-                Some(DRIVES) => open_url("shell:MyComputerFolder"),
-                Some(RAM | CPU) => {
-                    ShellExecuteW(null_mut(), w!("open"), w!("taskmgr.exe"), null(), null(), SW_SHOWNORMAL);
-                }
-                _ => open_usage_page(),
-            }
+            open_settings(match with(|s| s.sections.iter().find(|(end, _)| at < *end).map(|(_, p)| *p)) {
+                Some(CODEX) => w!("--settings --page 2"),
+                Some(RAM | CPU) => w!("--settings --page 3"),
+                Some(DRIVES) => w!("--settings --page 6"),
+                _ => w!("--settings --page 1"),
+            });
             0
         }
         WM_RBUTTONUP => {

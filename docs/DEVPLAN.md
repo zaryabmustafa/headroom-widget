@@ -206,11 +206,164 @@ Verdict: the race can't be closed from outside Codex, so the log fallback stays.
 
 ---
 
+### Phase F — Clean up  (planned 2026-12-03, not started)
+
+Goal: scan **every internal drive**, show where the space went, and free what can safely go, from the Headroom window. No admin, no service, nothing running in the background, numbers that match what Explorer will show afterwards.
+
+#### F.0 What the dev machine looks like (measured 2026-12-03, standard user)
+
+| Drive | Size | Free | Where the space is |
+|---|---|---|---|
+| C: | 953 GB | 141 GB | Users 554 (AppData 264: **WSL disk 121**, Ferry 54, OmniVoice 18; **Downloads 207**, mostly `.doi` 114 + `.bin` 90, all < 30 days old; `.codex` 34; `.gradle` 12), Program Files 202, Windows 45 |
+| D: | 977 GB | **29 GB (97 %)** | Development 528 (Unity games 383: `Library` 186, `.git` 101 of which ~95 LFS, Assets 42), Unity 167 (old projects, `Library` 75), Backups 130, Cloud 81, Temp + tmp 16 |
+| E: | 886 GB | 210 GB | Games: SteamLibrary 356, Overwatch 81, CoD MWII 80, Battlefield 6 50, CoD 42, Wolfenstein 39 |
+| Q:–Y: | 9.3 TB | 1.6 TB | Network (7 letters, one NAS). **Not scanned** |
+
+What can go back without loss, all drives:
+
+| What | Size | How it comes back |
+|---|---|---|
+| Unity `Library\` (68 projects) | 305 GB | Unity re-imports on open (minutes to an hour) |
+| Git LFS cache in `.git\lfs` | ~95 GB | `git lfs prune` keeps what the checkout and unpushed commits need |
+| Codex session logs `.codex\sessions` | 26 GB | Gone (history only; Headroom's fallback needs 7 days) |
+| `node_modules` (59) | 17 GB | `npm install` |
+| Cargo `target\`, Flutter `build\` | 18 GB | Rebuild |
+| Package caches (gradle 12, npm 4, uv 2.5, pip, cargo, nuget) | 19 GB | Re-download |
+| Unity `Builds\` | 10 GB | Rebuild, but may be the only copy of a release |
+| `%TEMP%`, shader caches, crash dumps | 3 GB | Regenerated |
+
+Needs the user, not a delete button: Downloads 207, Backups 130, Cloud 81, installed games ~650, WSL disk 121 (space freed inside Linux isn't returned to Windows until the disk is compacted), unknown app data (Ferry 54, OmniVoice 18).
+
+So the feature is two things: **a map** (what's big, on every drive) and **a cleaner** (only for what's provably rebuildable). The map is what makes "scan all drives" useful; the cleaner stays narrow.
+
+#### F.1 Decisions
+
+| Decision | Why |
+|---|---|
+| Scan all `DRIVE_FIXED` drives, automatically | Same rule as the Drives section. Network drives left out (here: 7 letters, one 9.3 TB NAS, slow and shared). Removable drives left out |
+| No RAM cleaner | Standby purge needs `SeProfileSingleProcessPrivilege` (admin). `EmptyWorkingSet` only makes the number drop while apps fault their pages back in, slower. RAM click already opens Task Manager |
+| Only delete what a **marker proves** is rebuildable, or a known cache path | A name alone (`build`, `Library`, `target`) is not proof; `D:\Backups` and `Downloads` hold user data |
+| Everything else is **show only**: size, age, "Open in Explorer", or the owner's own uninstall | Headroom doesn't know if a 90 GB `.bin` is junk |
+| Permanent delete, never the Recycle Bin | Moving 300 GB to the bin frees nothing; the confirm dialog says so |
+| Scan only when the user asks (page open → last result; **Scan** button) | "Nothing running that isn't needed". No schedule; Storage Sense exists for that |
+| Last scan cached in `%LOCALAPPDATA%\Headroom\scan.tsv` | The page opens instantly; the widget tooltip can quote it without scanning |
+| Scan threads at background I/O priority (`THREAD_MODE_BACKGROUND_BEGIN`) | The PC stays usable during a full-disk walk |
+| Claude Code transcripts not deleted | Claude Code prunes them itself (`cleanupPeriodDays`); Headroom doesn't edit its settings |
+
+#### F.2 The scan
+
+One walk per drive, drives in parallel (separate disks), a small pool (4 threads) inside a drive. `FindFirstFileExW(FindExInfoBasic, FIND_FIRST_EX_LARGE_FETCH)`; sizes from directory entries, no file opens. Measured reference: `robocopy /L` over ~2.7 TB took a few minutes with 8 jobs; target is the same or better, with a progress line (drive, GB counted) and **Cancel**.
+
+Rules while walking:
+- **Never follow reparse points** (junctions, symlinks, OneDrive/WSL mounts): don't descend, don't count.
+- Files with `RECALL_ON_DATA_ACCESS` / `OFFLINE` (cloud placeholders) count as 0 on disk.
+- Sparse/compressed files (`.vhdx`, NTFS-compressed): `GetCompressedFileSizeW` for the real on-disk size.
+- Skipped, sized from outside where possible: `$RECYCLE.BIN` (`SHQueryRecycleBinW`), `System Volume Information`, `pagefile.sys` / `hiberfil.sys` / `swapfile.sys` (shown as "Windows: page and hibernation files", sizes from directory entry).
+- Not walked: `C:\Windows`, `Program Files`, `Program Files (x86)`, `ProgramData`: shown as one row each with their size from a single quick walk, labelled "Windows and installed apps". Access-denied folders (other users' profiles) counted as "not readable", never retried as admin.
+- Stops descending into a found candidate (`Library`, `node_modules`, `target`, `.git`): sized, not searched.
+
+What the walk produces:
+1. **Map**: size per folder down to depth 3 on each drive, plus the 20 biggest folders anywhere and the 20 biggest files (≥ 1 GB).
+2. **Candidates** (F.3).
+3. **Known places** (F.4).
+
+#### F.3 Rebuildable project folders (any drive)
+
+| Folder | Only if beside it | Note shown |
+|---|---|---|
+| `Library\` | `Assets\` + `ProjectSettings\` (Unity) | Re-imports on next open; can take a while |
+| `Temp\`, `Logs\`, `obj\` | same Unity markers | Regenerated |
+| `target\` | `Cargo.toml` | Rebuilds |
+| `node_modules\` | `package.json` | `npm install` |
+| `build\`, `.dart_tool\` | `pubspec.yaml` | Flutter rebuilds |
+| `.gradle\`, `build\` | `settings.gradle(.kts)` / `build.gradle(.kts)` | Rebuilds |
+| `.venv\` | `pyproject.toml` or `requirements.txt` | Recreate the venv |
+| `.git\lfs\objects` | `.git\` + `git lfs` on PATH | Action runs **`git lfs prune`** in that repo (git's own rules), not our delete |
+
+- **Projects in use are left out entirely** (owner, 2026-12-03: "smart enough to not include actual projects"). A project is in use if **any** of these is within the idle window (default 30 days):
+  - Unity Hub opened it: `%APPDATA%\UnityHub\projects-v1.json` → `data.*.path` + `lastModified` (ms). Measured: Hub says game 57 was opened 2026-11-23, while its `Library` folder date said 5 weeks, so folder dates alone are wrong.
+  - Last git commit: `.git\logs\HEAD` last line's timestamp (no `git` process needed).
+  - Newest edit to the project's own files: top level, `ProjectSettings\`, `Assets\` one level deep, `src\`, lock files. Never the cache folder's own time (Unity touches `Library` on open).
+  - Open right now: `Temp\UnityLockfile` locked.
+- In-use projects aren't rows. One collapsed line, "Left out: 23 projects in use · 312 GB", lists each with its reason (opened in Unity Hub 2 days ago, committed today, open now).
+- Uncommitted changes don't make a project "in use" on their own (Unity churns `.meta` files), but the count is shown in the reason when present.
+- Unused projects: one row per project, ticked, with the reason it counts as unused (e.g. "Not in Unity Hub · last commit 7 weeks ago") and the folder that goes ("Library", "build + .dart_tool"). `Builds\` is **never** offered (may be the only copy of a release); it shows in Review yourself only if big.
+- Git LFS: only for unused repositories, same rule.
+- Files held by `cargo`/`node` fail to delete and are counted as failed. "Never offer this" per row → `CleanSkip`.
+
+#### F.4 Known places (per user)
+
+| Row | Path | Rule | Ticked |
+|---|---|---|---|
+| Temporary files | `%TEMP%` | older than 24 h, skip locked | yes |
+| Recycle Bin | all fixed drives | `SHEmptyRecycleBinW` (we confirm ourselves) | yes |
+| Crash dumps, error reports | `CrashDumps`, `Microsoft\Windows\WER` | all | yes |
+| Codex session logs | `$CODEX_HOME\sessions\YYYY\MM\DD` | day folders older than N (default 30, floor 8), skip any with a file modified inside N | no |
+| Package caches | gradle `caches`, npm-cache, uv, pip, yarn, pnpm store, cargo `registry\cache`, nuget | whole cache, one row each | no |
+| Shader caches | `D3DSCache`, `NVIDIA\DXCache`/`GLCache`, AMD `DxCache` | all ("games stutter once") | no |
+| Claude Code transcripts | `.claude\projects` | **show only** + "Claude Code removes these after `cleanupPeriodDays`" | — |
+
+#### F.5 Review yourself (show only, no delete)
+
+- **Biggest folders and files** from the map not covered above (here: Downloads, Backups, Cloud, Ferry, OmniVoice): size, last modified, *Open in Explorer*.
+- **Steam games**: each `steamapps\appmanifest_*.acf` gives `name`, `SizeOnDisk`, `LastPlayed`; sorted by last played; action *Uninstall* → `steam://uninstall/<appid>`. Other games/apps: one link to `ms-settings:appsfeatures`.
+- **WSL disks**: each `ext4.vhdx` (real on-disk size) with its distro name; note: space freed inside Linux isn't given back until compacted. Action: show the command (`wsl --manage <distro> --set-sparse true`), don't run it.
+- **System files** (Windows Update cache, Delivery Optimization, old Windows): need admin → button opens `ms-settings:storagesense`.
+
+#### F.6 Page layout (Headroom window, new page "Clean up" after This PC)
+
+1. One bar per drive: used, of which *cleanable* (rebuildable + known places, ticked or not) in the accent, free. "Scanned 2 h ago · Scan again".
+2. **Safe to clean** (F.4 rows).
+3. **Rebuildable projects** (F.3, by project).
+4. **Review yourself** (F.5).
+5. Footer: **Clean selected — N GB** → confirm dialog (list, total, "deleted permanently") → result: freed GB (measured: drive free space before/after, not our own sum), N files couldn't be deleted (expand for paths).
+
+Design through the existing Relief Map / Paper system (`DESIGN.md`); run the impeccable flow on the page before building it.
+
+#### F.7 Widget
+
+- Drives tooltip adds one line from `scan.tsv` when a drive is ≥ 90 % full: `D: 97 % · ~180 GB rebuildable (scanned 2 d ago)`. No scan from the widget, ever.
+- Right-click menu: **Clean up…** opens the window on that page (`--settings --page cleanup`).
+
+#### F.8 Safety rules (non-negotiable)
+
+- Delete only paths produced by this scan, re-checked at delete time: marker still beside it, still not a reparse point, canonical path still under the same drive root, not in `CleanSkip`.
+- Never delete outside a candidate folder or a known-place root; no `remove_dir_all` on a path we didn't walk ourselves; each entry `symlink_metadata` first.
+- Never touch: `C:\Windows`, Program Files, ProgramData, other users' profiles, anything not matching F.3/F.4.
+- Per-file errors skipped and counted, never retried, never elevated.
+- No automatic or scheduled cleaning.
+
+#### F.9 Code
+
+- `src/cleanup.rs` (new): `walk(drive) -> Map`, `classify(&Map) -> Vec<Item>`, `clean(&[Item]) -> Freed`; F.3 and F.4 as const tables; Steam `.acf` parse (few lines, key/value). `headroom.exe --scan` prints the report to stdout (dev check, and a CLI for free).
+- `src/settings_ui.rs` + `.slint`: the page; work on `std::thread`, results via `slint::invoke_from_event_loop`.
+- `src/main.rs`: menu item, tooltip line.
+- Registry: `CleanIdleDays` (30), `CleanCodexDays` (30, ≥ 8), `CleanTicks` (bitmask of F.4 rows), `CleanSkip` (`|`-separated paths or drive roots never offered).
+- Cargo features: none new expected (`Win32_Storage_FileSystem`, `Win32_UI_Shell`, `Win32_System_Threading` are in).
+- Tests (`cleanup::tests`, temp dirs): marker rules (no `Assets` → `Library` not offered); junction inside a root not followed; idle uses project files not `Library` time; Codex floor 3 → 8; `CleanSkip` honoured; delete re-check refuses a path whose marker vanished; `.acf` parse.
+
+#### F.10 Build order
+
+1. Engine + `--scan` CLI + tests. Check: its totals within ~1 % of the robocopy numbers above; full scan time on this machine recorded here.
+2. Page, read-only (map + lists, no delete button).
+3. Delete for F.4, then F.3, then `git lfs prune`.
+4. Widget tooltip line + menu item.
+5. Release notes: what it deletes, what it never touches.
+
+#### F.11 Check before building
+
+- Does Codex prune `sessions\` itself? If yes, show its setting instead of deleting.
+- `SHEmptyRecycleBinW` / `SHQueryRecycleBinW` as a standard user: expected to cover only this user's bins.
+- `wsl --manage --set-sparse` without admin, and which WSL version added it.
+- `git lfs prune` on a big game repo here (e.g. game 57): what it frees, how long it takes.
+- What Ferry (`AppData\Local\Ferry`, 54 GB, `snapshots`, `cargo`) is, so the review list can name it rather than guess.
+
 ## 6. Constraints for whoever picks this up
 
 - Don't refresh or rewrite Codex's `auth.json`.
 - Don't bring back the upstream updater as-is.
 - Don't add CPU temperature / kernel drivers.
+- Clean up deletes only what a marker proves is rebuildable or a known cache path (Phase F.8); everything else is show-only. No RAM "cleaning".
 - Keep upstream's MIT `LICENSE` and the attribution in README.
 - No telemetry; only `api.anthropic.com`, `platform.claude.com`, `chatgpt.com` are contacted.
 - Keep source files LF (`git ls-files --eol`); PowerShell's `WriteAllLines` writes CRLF.
