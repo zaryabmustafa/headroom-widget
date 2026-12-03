@@ -18,6 +18,8 @@ pub struct Palette {
     pub crit: Rgba,
     pub divider: Rgba,
     pub hover: Rgba,
+    /// Normal-level rings: the brand accent.
+    pub accent: Rgba,
 }
 
 pub fn palette(dark: bool) -> Palette {
@@ -37,6 +39,7 @@ pub fn palette(dark: bool) -> Palette {
             crit: c(0xFF7B72, 1.0),
             divider: c(0xFFFFFF, 0.22),
             hover: c(0xFFFFFF, 0.07),
+            accent: c(0x5DB898, 1.0),
         }
     } else {
         Palette {
@@ -46,11 +49,11 @@ pub fn palette(dark: bool) -> Palette {
             crit: c(0xC42B1C, 1.0),
             divider: c(0x000000, 0.18),
             hover: c(0xFFFFFF, 0.55),
+            accent: c(0x2F7A63, 1.0),
         }
     }
 }
 
-const RING_BLUE: Rgba = Rgba(0.298, 0.608, 0.961, 1.0); // #4C9BF5
 pub const CLAUDE_ORANGE: Rgba = Rgba(0.851, 0.467, 0.341, 1.0); // #D97757
 
 /// The mark at the start of a section.
@@ -451,7 +454,7 @@ fn layout(m: &Model, h: i32, scale: f32, vertical: bool) -> Frame {
                             x: content_x,
                             y: y0 + ((y1 - y0) - ring_d) / 2,
                             frac: row.roll.map_or(to, |(from, _)| frac(from[ids[g]]) + (to - frac(from[ids[g]])) * p),
-                            color: dim(row.stale, if color == pal.value { RING_BLUE } else { color }),
+                            color: dim(row.stale, if color == pal.value { pal.accent } else { color }),
                         });
                     }
                     let vf = if inside { f_small } else { f_value };

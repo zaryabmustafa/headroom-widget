@@ -8,9 +8,9 @@
 
 ![Headroom mark](../assets/icon.png)
 
-Three meters (one per section: Claude, Codex, RAM) under a ceiling bar. The
-gap between them is the headroom. Drawn on a 16-unit grid so it stays crisp
-at 16 px.
+Levels (picked 2026-12-03): three rounded levels (amber, mint, moss) under a
+ceiling bar. The wider gap under the ceiling is the headroom. Drawn on a
+16-unit grid, every edge on a whole pixel at 16 px.
 
 | File | Use |
 |---|---|
@@ -18,22 +18,23 @@ at 16 px.
 | `assets/icon.ico` | Exe icon: 16/20/24/32/40/48/64/256, PNG entries |
 | `assets/icon.png` | 256 px, README / store listings |
 
-Regenerate the `.ico`/`.png` from the SVG's numbers if the mark changes
-(WPF `DrawingVisual` → `RenderTargetBitmap`, PNG frames packed into an ICO).
+Regenerate the `.ico`/`.png` from the SVG's rects if the mark changes
+(Pillow: draw each rect at 16x, downsample per size, PNG frames packed into an ICO).
 
 ## Colors
 
-Palette "Ember" (picked 2026-11-13 over graphite+mint, traffic, aurora, ink, lime).
+Palette "Paper" (picked 2026-12-03; replaces Ember). The app follows Windows light/dark.
 
 | Token | Hex | Use |
 |---|---|---|
-| Charcoal | `#1C1917` | Tile / background |
-| Edge | `#57534E` | 0.5-unit inner outline, so the tile reads on dark backgrounds |
-| Ceiling | `#FAFAF9` | Ceiling bar, text on dark |
-| Amber | `#F59E0B` | Meters, accent |
+| Tile | `#121513` | Icon tile, dark ground |
+| Edge | `#2C3530` | 0.5-unit inner outline, so the tile reads on dark backgrounds |
+| Ceiling | `#F2F3EF` | Ceiling bar; light ground |
+| Amber | `#E0A33E` | Top level; warning (75%+) |
+| Mint | `#5DB898` | Middle level; accent on dark |
+| Moss | `#2F7A63` / `#3E8A70` | Accent on light / bottom level |
 
-In the widget itself, values use the taskbar's own palette. The brand colors
-are for the icon, README and any store page.
+In the widget itself, values use the taskbar's own palette.
 
 ## Rules
 
