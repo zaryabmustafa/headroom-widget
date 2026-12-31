@@ -72,6 +72,8 @@ pub enum Mark {
     Cpu,
     /// A hard drive, for disk space.
     Drive,
+    /// A graphics card.
+    Gpu,
 }
 
 /// One account's numbers.
@@ -649,6 +651,7 @@ fn layout(m: &Model, h: i32, scale: f32, vertical: bool) -> Frame {
             Mark::Ram => (draw_mask(RAM_MASK, icon, 0.95), pal.value),
             Mark::Cpu => (draw_mask(CPU_MASK, icon, 0.95), pal.value),
             Mark::Drive => (draw_mask(DRIVE_MASK, icon, 0.95), pal.value),
+            Mark::Gpu => (draw_mask(GPU_MASK, icon, 0.95), pal.value),
         };
         if !mark.is_empty() {
             for y in 0..icon {
@@ -856,12 +859,13 @@ pub fn compose(frames: &[Frame], h: i32, scale: f32, dark: bool, hover: bool, ve
 }
 
 const MASK_N: i32 = 96;
-/// OpenAI's mark (Simple Icons `openai.svg`), a RAM stick, a CPU and a hard drive
-/// (Lucide `memory-stick`, `cpu`, `hard-drive`, ISC): 96x96 8-bit alpha masks rasterized once.
+/// OpenAI's mark (Simple Icons `openai.svg`), a RAM stick, a CPU, a hard drive
+/// and a graphics card (Lucide `memory-stick`, `cpu`, `hard-drive`, `gpu`, ISC): 96x96 8-bit alpha masks rasterized once.
 const CODEX_MASK: &[u8; (MASK_N * MASK_N) as usize] = include_bytes!("../assets/codex_mark.a8");
 const RAM_MASK: &[u8; (MASK_N * MASK_N) as usize] = include_bytes!("../assets/ram_mark.a8");
 const CPU_MASK: &[u8; (MASK_N * MASK_N) as usize] = include_bytes!("../assets/cpu_mark.a8");
 const DRIVE_MASK: &[u8; (MASK_N * MASK_N) as usize] = include_bytes!("../assets/drive_mark.a8");
+const GPU_MASK: &[u8; (MASK_N * MASK_N) as usize] = include_bytes!("../assets/gpu_mark.a8");
 
 const GEAR_MASK: &[u8; (MASK_N * MASK_N) as usize] = include_bytes!("../assets/gear_mark.a8");
 
@@ -876,6 +880,7 @@ pub fn mark_mask(mark: Mark, size: i32) -> Vec<f32> {
         Mark::Ram => draw_mask(RAM_MASK, size, 0.95),
         Mark::Cpu => draw_mask(CPU_MASK, size, 0.95),
         Mark::Drive => draw_mask(DRIVE_MASK, size, 0.95),
+        Mark::Gpu => draw_mask(GPU_MASK, size, 0.95),
     }
 }
 

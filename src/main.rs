@@ -7,6 +7,7 @@ mod history;
 mod http;
 mod render;
 mod settings_ui;
+mod temps;
 
 use http::wide;
 use std::cell::{Cell, RefCell};
@@ -43,7 +44,7 @@ const T_ROLL: usize = 5; // animation frames while numbers roll
 /// How long a changed number rolls.
 const ROLL_SECS: f32 = 0.45;
 const T_TICK: usize = 3; // refreshes tooltip countdowns
-const T_RAM: usize = 6; // samples memory use
+const T_RAM: usize = 6; // samples memory, CPU and temperatures
 const RAM_EVERY_MS: u32 = 2000;
 const T_DRIVES: usize = 7; // samples disk space; disks fill slowly
 const DRIVES_EVERY_MS: u32 = 60_000;
@@ -67,14 +68,16 @@ const DEFAULT_PER_COL: u32 = 2;
 
 /// The widget's sections, left to right. Settings keys of a section's look start with
 /// its name (`ClaudeRings`); `SECTION_HIDE_KEYS` turn whole sections off.
-const SECTIONS: [&str; 5] = ["Claude", "Codex", "Ram", "Cpu", "Drives"];
-const SECTION_NAMES: [&str; 5] = ["Claude", "Codex", "RAM", "CPU", "Drives"];
-const SECTION_HIDE_KEYS: [&str; 5] = ["HideClaude", "HideCodex", "HideRam", "HideCpu", "HideDrives"];
+const SECTIONS: [&str; 7] = ["Claude", "Codex", "Ram", "Cpu", "CpuTemp", "GpuTemp", "Drives"];
+const SECTION_NAMES: [&str; 7] = ["Claude", "Codex", "RAM", "CPU", "CPU temperature", "GPU temperature", "Drives"];
+const SECTION_HIDE_KEYS: [&str; 7] = ["HideClaude", "HideCodex", "HideRam", "HideCpu", "HideCpuTemp", "HideGpuTemp", "HideDrives"];
 const CLAUDE: usize = 0;
 const CODEX: usize = 1;
 const RAM: usize = 2;
 const CPU: usize = 3;
-const DRIVES: usize = 4;
+const CPU_TEMP: usize = 4;
+const GPU_TEMP: usize = 5;
+const DRIVES: usize = 6;
 /// Look settings each section has, per section. Before v0.1.10 they were global;
 /// a section without its own value uses the old global one.
 const LOOK_KEYS: [&str; 5] = ["ShowRemaining", "HideLabels", "HideIcon", "Rings", "RingText"];
@@ -141,6 +144,8 @@ struct RenderKey {
     /// Rounded memory and CPU use.
     ram: Option<i64>,
     cpu: Option<i64>,
+    /// Section and rounded degrees.
+    temps: Vec<(usize, i64)>,
     /// Shown drives as drawn: see drive_key.
     drives: Vec<DriveKey>,
     /// The 5-hour group hides itself for plans without one (Claude, Codex).
@@ -222,7 +227,7 @@ struct State {
     /// Seconds between usage fetches.
     interval: u32,
     /// Each section's look, by section index.
-    looks: [Look; 5],
+    looks: [Look; SECTIONS.len()],
     /// Bumped on every settings load, so the widget redraws.
     settings_gen: u32,
     /// Text size in pixels at 100% scaling.
@@ -244,7 +249,7 @@ struct State {
     codex_hide_week: bool,
     /// Whole sections turned off.
     /// By section index (CLAUDE ... DRIVES).
-    hidden: [bool; 5],
+    hidden: [bool; SECTIONS.len()],
     /// Drives show their size (used, or free with "remaining") instead of a percentage.
     drive_size: bool,
     /// Drives turned off one by one: bit n is drive letter A + n.
@@ -256,6 +261,8 @@ struct State {
     /// CPU load in percent (tooltip only), and the last (idle, total) times it came from.
     cpu: Option<f64>,
     cpu_prev: (u64, u64),
+    /// Temperatures this PC reports.
+    temps: Vec<temps::Temp>,
     /// Each section's far edge in widget pixels (right, or bottom on a vertical taskbar),
     /// and which section it is (CLAUDE ... DRIVES), for clicks.
     sections: Vec<(i32, usize)>,
@@ -268,9 +275,9 @@ thread_local! {
         ctl: null_mut(), widget: null_mut(), tip: null_mut(), taskbar: null_mut(),
         taskbar_created_msg: 0, accounts: Vec::new(), next_id: 0,
         hover: false, dark: false, rendered: None, pos: (0, 0, 0, 0),
-        interval: DEFAULT_INTERVAL, looks: [PLAIN; 5], settings_gen: 0,
-        font_size: DEFAULT_FONT_SIZE, icon_size: DEFAULT_ICON_SIZE, on_left: false, pixel_icon: false, roll: false, hide_five: false, codex_hide_five: false, codex_hide_week: false, hide_week: false, hide_fable: false, hidden: [false; 5], drive_size: false, hidden_drives: 0, drives: Vec::new(), ram: None, rows_per_col: DEFAULT_PER_COL,
-        cpu: None, cpu_prev: (0, 0), sections: Vec::new(),
+        interval: DEFAULT_INTERVAL, looks: [PLAIN; SECTIONS.len()], settings_gen: 0,
+        font_size: DEFAULT_FONT_SIZE, icon_size: DEFAULT_ICON_SIZE, on_left: false, pixel_icon: false, roll: false, hide_five: false, codex_hide_five: false, codex_hide_week: false, hide_week: false, hide_fable: false, hidden: [false; SECTIONS.len()], drive_size: false, hidden_drives: 0, drives: Vec::new(), ram: None, rows_per_col: DEFAULT_PER_COL,
+        cpu: None, cpu_prev: (0, 0), temps: Vec::new(), sections: Vec::new(),
     }) };
 }
 
@@ -285,6 +292,15 @@ fn now() -> i64 {
 fn main() {
     if std::env::args().any(|a| a == "--scan") {
         cleanup::print_scan();
+        return;
+    }
+    // Elevated, from the This PC page's Allow button (and its undo).
+    if let Some(a) = std::env::args().find(|a| a == "--allow-cpu-temp" || a == "--lock-cpu-temp") {
+        let e = temps::share_cpu(a == "--allow-cpu-temp");
+        if e != 0 {
+            let text = format!("Windows refused to change who can read the CPU temperature: {}", std::io::Error::from_raw_os_error(e as i32));
+            unsafe { MessageBoxW(null_mut(), wide(&text).as_ptr(), w!("Headroom"), MB_ICONWARNING) };
+        }
         return;
     }
     if std::env::args().any(|a| a == "--settings") {
@@ -340,6 +356,7 @@ fn main() {
             }
         });
         sample_ram();
+        sample_temps(false);
         start_drive_sample(ctl);
         ensure_widget();
         SetTimer(ctl, T_LAYOUT, 1000, None);
@@ -629,6 +646,22 @@ fn shown_drives(drives: &[(u8, u64, u64)], hide_all: bool, hidden: u32) -> Vec<(
         .collect()
 }
 
+/// Reads temperatures: all, or only those the widget shows, so hidden ones don't bother
+/// the hardware. Returns true when a rounded one changed.
+pub(crate) fn sample_temps(all: bool) -> bool {
+    let (cpu, gpu) = with(|s| (all || !s.hidden[CPU_TEMP], all || !s.hidden[GPU_TEMP]));
+    let temps = temps::read(cpu, gpu);
+    with(|s| {
+        let changed = temp_key(&s.temps) != temp_key(&temps);
+        s.temps = temps;
+        changed
+    })
+}
+
+fn temp_key(temps: &[temps::Temp]) -> Vec<(usize, i64)> {
+    temps.iter().map(|t| (t.section, t.now.round() as i64)).collect()
+}
+
 /// Samples CPU load since the last call (busy share of kernel + user time).
 pub(crate) fn sample_cpu() -> bool {
     use windows_sys::Win32::System::Threading::GetSystemTimes;
@@ -792,6 +825,7 @@ fn render_key(s: &State, h: i32, vertical: bool, dpi: u32) -> RenderKey {
         // Hidden sections can't change the picture.
         ram: pct(s.ram.map(|r| r.0).filter(|_| !s.hidden[RAM])),
         cpu: pct(s.cpu.filter(|_| !s.hidden[CPU])),
+        temps: temp_key(&s.temps),
         drives: if s.hidden[DRIVES] { Vec::new() } else { drive_key(&s.drives) },
         hide_five: [hide_five_for(s, Provider::Claude), hide_five_for(s, Provider::Codex)],
         settings: s.settings_gen,
@@ -836,16 +870,21 @@ pub(crate) fn build_models(s: &State) -> Vec<(render::Model, usize)> {
         let hide = [hide_five_for(s, Provider::Codex), s.codex_hide_week, true];
         models.push((model(s.looks[CODEX], codex_rows, render::Mark::Codex, usage_labels, hide, false), CODEX));
     }
-    // RAM and CPU: one fixed-width number each. The icon stands in for the label.
+    // RAM, CPU and temperatures: one number each. The icon stands in for the label.
     let ram = if s.hidden[RAM] { None } else { s.ram.map(|r| r.0) };
     let cpu = if s.hidden[CPU] { None } else { s.cpu };
-    for (i, v, mark, label) in [(RAM, ram, render::Mark::Ram, "RAM"), (CPU, cpu, render::Mark::Cpu, "CPU")] {
+    let mut numbers = vec![(RAM, ram, render::Mark::Ram, "RAM", None), (CPU, cpu, render::Mark::Cpu, "CPU", None)];
+    // Temperatures: degrees as text; ring and colour follow how close it is to its limit.
+    numbers.extend(s.temps.iter().filter(|t| !s.hidden[t.section]).map(|t| {
+        (t.section, Some(t.now / t.limit * 100.0), t.mark, t.name, Some([format!("{:.0}°", t.now), String::new(), String::new()]))
+    }));
+    for (i, v, mark, label, texts) in numbers {
         let Some(p) = v else { continue };
         let look = s.looks[i];
         let row = render::Row { five: Some(p), week: None, fable: None, roll: None, stale: false };
         let labels = if look.hide_icon { [label, "", ""] } else { ["", "", ""] };
         let m = model(look, vec![row], mark, labels, [false, true, true], true);
-        models.push((render::Model { hide_labels: !look.hide_icon, ..m }, i));
+        models.push((render::Model { hide_labels: !look.hide_icon, texts, ..m }, i));
     }
     let drives = shown_drives(&s.drives, s.hidden[DRIVES], s.hidden_drives);
     if !drives.is_empty() {
@@ -950,7 +989,7 @@ fn update_tooltip() {
 }
 
 /// Short tooltip: one block per provider (only the limits the widget shows),
-/// then RAM · CPU, then when the numbers were fetched.
+/// then RAM · CPU · temperatures, then when the numbers were fetched.
 fn tooltip_text(s: &State) -> String {
     let limit = |name: &str, l: Option<api::Limit>, show_left: bool| -> String {
         let Some(l) = l else { return format!("  {name}  –") };
@@ -1011,6 +1050,7 @@ fn tooltip_text(s: &State) -> String {
     if let (false, Some(cpu)) = (s.hidden[CPU], s.cpu) {
         system.push(format!("CPU {}%", cpu.round() as i64));
     }
+    system.extend(s.temps.iter().filter(|t| !s.hidden[t.section]).map(|t| format!("{} {:.0} °C", t.name, t.now)));
     if !system.is_empty() {
         lines.push(String::new());
         lines.push(system.join(" · "));
@@ -1373,8 +1413,8 @@ unsafe fn show_menu() {
         }
         ID_OPEN => open_usage_page(),
         ID_OPEN_CODEX => open_url(CODEX_USAGE_URL),
-        ID_SETTINGS => open_settings(w!("--settings")),
-        ID_CLEANUP => open_settings(w!("--settings --page 6")),
+        ID_SETTINGS => run_self(w!("open"), w!("--settings")),
+        ID_CLEANUP => run_self(w!("open"), w!("--settings --page 6")),
         ID_EXIT => quit(),
         _ => {}
     }
@@ -1430,10 +1470,10 @@ unsafe fn refresh_menu(menu: HMENU) {
     }
 }
 
-/// Opens the settings window: this exe again, in settings mode.
-fn open_settings(args: *const u16) {
+/// This exe again: `open` with the settings window's arguments, or `runas` to ask for admin rights.
+pub(crate) fn run_self(verb: *const u16, args: *const u16) {
     let exe = wide(&std::env::current_exe().unwrap_or_default().to_string_lossy());
-    unsafe { ShellExecuteW(null_mut(), w!("open"), exe.as_ptr(), args, null(), SW_SHOWNORMAL) };
+    unsafe { ShellExecuteW(null_mut(), verb, exe.as_ptr(), args, null(), SW_SHOWNORMAL) };
 }
 
 /// Runs inside the menu's loop. A click on a setting applies it and updates
@@ -1493,7 +1533,7 @@ unsafe extern "system" fn ctl_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
                     ensure_widget(); // the next frame, or the settled numbers
                 }
                 T_RAM => {
-                    if sample_cpu() | sample_ram() {
+                    if sample_cpu() | sample_ram() | sample_temps(false) {
                         ensure_widget();
                     }
                     // Keep RAM/CPU current for the next time the tooltip opens. Not while it's
@@ -1611,9 +1651,9 @@ unsafe extern "system" fn widget_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPAR
         WM_LBUTTONUP => {
             let (x, y) = ((lp & 0xFFFF) as i16 as i32, ((lp >> 16) & 0xFFFF) as i16 as i32);
             let at = if with(|s| s.rendered.as_ref().is_some_and(|k| k.vertical)) { y } else { x };
-            open_settings(match with(|s| s.sections.iter().find(|(end, _)| at < *end).map(|(_, p)| *p)) {
+            run_self(w!("open"), match with(|s| s.sections.iter().find(|(end, _)| at < *end).map(|(_, p)| *p)) {
                 Some(CODEX) => w!("--settings --page 2"),
-                Some(RAM | CPU) => w!("--settings --page 3"),
+                Some(RAM | CPU | CPU_TEMP | GPU_TEMP) => w!("--settings --page 3"),
                 Some(DRIVES) => w!("--settings --page 6"),
                 _ => w!("--settings --page 1"),
             });

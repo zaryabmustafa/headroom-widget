@@ -40,6 +40,7 @@ see when you're close to a limit before you hit it.
 - **Claude Code limits:** 5-hour and weekly usage, plus Fable if you turn it on.
 - **Codex limits:** 5-hour and weekly usage from your Codex CLI login.
 - **RAM and CPU:** memory in use and CPU load, updated every 2 seconds.
+- **CPU and GPU temperature:** GPU on any graphics card whose driver reports it; CPU on Intel laptops with Intel Dynamic Tuning, after you allow it once.
 - **Drives:** space used on your internal drives.
 - **Settings window:** each section has its own look (remaining or used, labels, icon, rings), with a live preview.
 - **No API key:** reads the logins Claude Code and Codex already saved.
@@ -71,10 +72,13 @@ choose **More info → Run anyway**.
 | **Codex** | `5h` and `W` used % (plans with only a weekly limit show just `W`) | Codex's usage page |
 | **RAM** | Memory in use, % | Task Manager |
 | **CPU** | Load over the last 2 seconds, % | Task Manager |
+| **CPU temperature** | °C, on PCs with Intel's sensor driver, once allowed (see below) | This PC |
+| **GPU temperature** | °C; hidden if your driver reports none | This PC |
 | **Drives** | Space used on up to three internal drives, as % or size (used or free, e.g. `D 26.2 GB`) | This PC |
 
 Hover for details: who's signed in, when each limit resets, used / total GB of RAM and
-of each drive. Values turn orange above 75% and red above 95%, as in Claude Code.
+of each drive. Values turn orange above 75% and red above 95%, as in Claude Code
+(for temperatures: of 100 °C for the CPU, of the limit the graphics card names for the GPU).
 Vertical taskbars (ExplorerPatcher, Windhawk, Windows 10) get a stacked layout.
 
 ### Menu
@@ -83,7 +87,7 @@ Right-click the widget:
 
 | Item | What's inside |
 |---|---|
-| **Show** | Turn Claude, Codex, RAM, CPU or Drives on and off |
+| **Show** | Turn Claude, Codex, RAM, CPU, CPU temperature, GPU temperature or Drives on and off |
 | **Accounts** | Add a Claude Code folder (`.claude`, `CLAUDE_CONFIG_DIR`) or a Codex folder (`.codex`, `CODEX_HOME`) · remove |
 | **Settings…** | One page per section (limits or drives shown, remaining or used, labels, icon, usage rings) and General (font and icon size, update interval, accounts per column, rolling numbers, left side, Start with Windows) |
 | | Refresh now · Open Claude / Codex usage page · Exit |
@@ -106,9 +110,17 @@ Settings live in `HKCU\Software\Headroom`.
 | **Codex** | `%USERPROFILE%\.codex\auth.json` (or `CODEX_HOME`) | `chatgpt.com/backend-api/wham/usage`. Read-only: when the token has expired, it shows the last `rate_limits` event from `.codex\sessions`, dimmed |
 | **RAM** | `GlobalMemoryStatusEx` | Nothing |
 | **CPU** | `GetSystemTimes` | Nothing |
+| **CPU temperature** | `EsifDeviceInformation` (Intel's sensor driver), every 2 seconds while shown | Nothing |
+| **GPU temperature** | `D3DKMTQueryAdapterInfo` (Windows' graphics kernel), every 2 seconds while shown | Nothing |
 | **Drives** | `GetDiskFreeSpaceExW`, every 60 seconds | Nothing |
 
 Each section fails on its own, so if one is down it shows `–` and the others carry on.
+
+**Allowing CPU temperature.** Windows keeps Intel's sensor for administrators. **Allow** on the
+This PC page asks for admin rights once and lets every user of the PC read that one sensor
+block, nothing else; Headroom itself keeps running without admin rights. To take it back, run
+`headroom.exe --lock-cpu-temp` as administrator. Without the sensor (AMD, most desktops) the
+section stays hidden.
 
 > Neither usage endpoint is a public API; either can change without notice.
 
@@ -191,8 +203,8 @@ by Abdo Sarmini and has since been largely rebuilt: Codex and RAM sections, the
 redesigned widget and menu, multiple accounts, quieter networking, the installer
 and the release pipeline.
 
-MIT; see [LICENSE](LICENSE). The RAM, CPU and drive icons are Lucide's `memory-stick`,
-`cpu` and `hard-drive` (ISC).
+MIT; see [LICENSE](LICENSE). The RAM, CPU, drive and GPU icons are Lucide's
+`memory-stick`, `cpu`, `hard-drive` and `gpu` (ISC).
 
 [![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/master/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev)
 

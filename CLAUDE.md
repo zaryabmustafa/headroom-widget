@@ -10,4 +10,4 @@ Rust/Win32 taskbar widget (Claude Code + Codex usage, RAM). Fork of claude-usage
   - Commit it with the version bump, before tagging.
   - Once the workflow has published, put the same section on the release: `gh release edit vX.Y.Z --notes-file <file>`, keeping the SHA-256 lines from the generated notes.
 - Windows only (MSVC toolchain). No other runtime deps.
-- Don't refresh Codex tokens, don't bring back the upstream self-updater, don't add CPU temp.
+- Don't refresh Codex tokens, don't bring back the upstream self-updater, don't add kernel drivers or services (CPU temp uses Intel's WMI block only, see DEVPLAN §3).

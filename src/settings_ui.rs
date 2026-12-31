@@ -24,6 +24,7 @@ slint::slint! {
         callback refresh-now();
         callback open-usage(int);
         callback open-task-manager();
+        callback allow-cpu-temp();
     }
 
     // Paper, light and dark.
@@ -1484,6 +1485,7 @@ slint::slint! {
         in property <LimitView> ram-graph;
         in property <LimitView> cpu-graph;
         in property <[DriveView]> drives;
+        in property <[DriveView]> temps;
         // Taskbar.
         in property <[SectionItem]> sections;
         in property <image> preview;
@@ -1724,6 +1726,17 @@ slint::slint! {
                             VerticalLayout {
                                 BigLimit { v: root.ram-graph; first: true; }
                                 BigLimit { v: root.cpu-graph; }
+                            }
+                        }
+                        if root.page == 3 && root.temps.length > 0: Group {
+                            title: "Temperatures";
+                            for t[i] in root.temps: Row {
+                                first: i == 0;
+                                icon: t.icon;
+                                label: t.name;
+                                note: t.detail;
+                                note-color: t.level >= 1 ? Levels.color(t.level) : Theme.muted;
+                                if t.key == "locked": Button { label: "Allow"; clicked => { Api.allow-cpu-temp(); } }
                             }
                         }
                         if root.page == 3: Group {
@@ -2196,6 +2209,7 @@ pub fn run() {
     });
     sample_ram();
     sample_cpu();
+    sample_temps(true);
     sample_drives();
     record_pc();
 
@@ -2232,6 +2246,8 @@ pub fn run() {
     api.on_open_task_manager(|| unsafe {
         ShellExecuteW(null_mut(), w!("open"), w!("taskmgr.exe"), null(), null(), SW_SHOWNORMAL);
     });
+    // Windows asks first; the next sample picks the sensor up.
+    api.on_allow_cpu_temp(|| run_self(w!("runas"), w!("--allow-cpu-temp")));
     let weak = ui.as_weak();
     ui.on_select(move |i| {
         if let Some(ui) = weak.upgrade() {
@@ -2270,6 +2286,7 @@ pub fn run() {
         ticks += 1;
         sample_cpu();
         sample_ram();
+        sample_temps(true);
         record_pc();
         let before = with(|s| (s.hidden, s.dark));
         with(|s| {
@@ -2629,9 +2646,29 @@ fn pc_views(ui: &SettingsWindow) {
         })
         .collect();
     sync(ui.get_drives(), rows, |m| ui.set_drives(m));
+    let mut temps: Vec<DriveView> = with(|s| s.temps.clone())
+        .into_iter()
+        .map(|t| DriveView {
+            icon: icon(t.mark),
+            name: t.name.into(),
+            detail: format!("{:.0} °C · limit {:.0} °C", t.now, t.limit).into(),
+            level: level(t.now / t.limit * 100.0),
+            key: SharedString::new(),
+        })
+        .collect();
+    if temps::cpu_locked() {
+        temps.insert(0, DriveView {
+            icon: icon(render::Mark::Cpu),
+            name: "CPU".into(),
+            detail: "Windows keeps this sensor for administrators. Allow lets everyone on this PC read it, and only it. Asks once.".into(),
+            level: 0,
+            key: "locked".into(), // shows the Allow button
+        });
+    }
+    sync(ui.get_temps(), temps, |m| ui.set_temps(m));
 }
 
-/// Picks the section (0 to 4) the Taskbar page edits.
+/// Picks the section (an index into SECTIONS) the Taskbar page edits.
 fn edit(ui: &SettingsWindow, i: i32) {
     ui.set_edit(i);
     let page: Vec<PageData> = if ui.get_page() == 4 { page_data(i as usize).into_iter().collect() } else { Vec::new() };
@@ -2685,16 +2722,23 @@ fn refresh(ui: &SettingsWindow) {
             _ => "numbers",
         };
         let drives = shown_drives(&s.drives, false, s.hidden_drives).len();
+        let temp = |i: usize| match s.temps.iter().find(|t| t.section == i) {
+            Some(_) => format!("Degrees, {}", style(i)),
+            None if i == CPU_TEMP && temps::cpu_locked() => "Needs your permission, on This PC".into(),
+            None => "No sensor found".into(),
+        };
         let what = [
             format!("{}, {}", limits(!s.hide_five, !s.hide_week), style(CLAUDE)),
             format!("{}, {}", limits(!s.codex_hide_five, !s.codex_hide_week), style(CODEX)),
             format!("Memory in use, {}", style(RAM)),
             format!("Load, {}", style(CPU)),
+            temp(CPU_TEMP),
+            temp(GPU_TEMP),
             format!("{drives} drive{}, {}", if drives == 1 { "" } else { "s" }, style(DRIVES)),
         ];
         (0..SECTIONS.len())
             .map(|i| SectionItem {
-                name: ["Claude Code", "Codex", "Memory", "Processor", "Drives"][i].into(),
+                name: ["Claude Code", "Codex", "Memory", "Processor", "CPU temperature", "GPU temperature", "Drives"][i].into(),
                 value: if s.hidden[i] { "Hidden".into() } else { what[i].clone().into() },
                 shown: !s.hidden[i],
                 icon: SECTION_ICONS.with(|icons| icons[i].clone()),
@@ -2704,7 +2748,7 @@ fn refresh(ui: &SettingsWindow) {
     sync(ui.get_sections(), items, |m| ui.set_sections(m));
 
     // The three style tiles: this section drawn plain, with rings, with numbers in rings.
-    if ui.get_page() == 4 && (0..5).contains(&edit) {
+    if ui.get_page() == 4 && (0..SECTIONS.len() as i32).contains(&edit) {
         let tiles: Vec<Art> = style_frames(edit as usize, scale).iter().map(|f| Art { img: image(f), w: px(f.w), h: px(f.h) }).collect();
         ui.set_tiles(model(tiles));
     }
@@ -2727,7 +2771,7 @@ fn contours() -> String {
 }
 
 fn section_mark(i: usize) -> render::Mark {
-    [render::Mark::Claude, render::Mark::Codex, render::Mark::Ram, render::Mark::Cpu, render::Mark::Drive][i]
+    [render::Mark::Claude, render::Mark::Codex, render::Mark::Ram, render::Mark::Cpu, render::Mark::Cpu, render::Mark::Gpu, render::Mark::Drive][i]
 }
 
 /// Section `i` rendered in each of the three styles, at taskbar size, shown or not.
@@ -2778,6 +2822,8 @@ fn page_data(i: usize) -> Option<PageData> {
         CODEX => ("Codex", "Limits"),
         RAM => ("Memory", ""),
         CPU => ("Processor", ""),
+        CPU_TEMP => ("CPU temperature", ""),
+        GPU_TEMP => ("GPU temperature", ""),
         DRIVES => ("Drives", "Drives (up to three fit)"),
         _ => return None,
     };

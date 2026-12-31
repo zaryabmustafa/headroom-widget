@@ -86,7 +86,8 @@ Every request path, Claude and Codex:
 |---|---|
 | Fork upstream, don't rewrite | Taskbar embedding, rendering, Claude OAuth refresh already solved |
 | Name: **Headroom**; no "Claude"/"Codex" in product name | Trademarks; provider names only in descriptions |
-| CPU temperature: **dropped** (re-checked 2026-11-13) | Needs a kernel driver (PawnIO) + admin service. On this Legion, non-admin: ACPI/thermal-zone counters empty; Lenovo `LENOVO_GAMEZONE_DATA.GetCPUTemp` → access denied. Only driverless route: read HWiNFO's Gadget values (`HKCU\Software\HWiNFO64\VSB`) while HWiNFO runs. Parked |
+| GPU temperature: `D3DKMTQueryAdapterInfo(KMTQAITYPE_ADAPTERPERFDATA)` (2027-01-01) | Windows' own graphics kernel, WDDM 2.4+, vendor-neutral, no admin, nothing to load. Measured here: within 1 °C of NVML, ~0.2 ms per sample, no handle growth. NVML/NVAPI are NVIDIA only and known to keep laptop GPUs awake. Intel's iGPU reports 0 (no sensor), also through IGCL and Level Zero. A hybrid laptop's discrete GPU isn't queried while PnP says it's powered down; whether sampling delays it going to sleep is **untested** (the dev machine drives a monitor from it) |
+| CPU temperature: Intel's `EsifDeviceInformation` WMI block, unlocked once (owner's call, 2027-01-01) | Nothing else is readable as a standard user here: Thermal Zone and MPTF counters have no instances, `MSAcpi_ThermalZoneTemperature` not supported, Lenovo's `GetCPUTemp` needs admin and returns 0. `temps::share_cpu` runs elevated once: `EventAccessControl` adds `WMIGUID_QUERY` for BUILTIN\Users on GUID `ab27db29-db25-42e6-a3e7-28bd46bdb999` (checked: every other access entry unchanged; undo is `EventAccessRemove`). No driver, no service. Read with `WmiOpenBlock` + `WmiQueryAllDataW`, ~0.5 ms. Sensors are unnamed; the CPU is the adjacent pair with equal temperature and both drawing power (67 → 97 °C under load here, also fits a published ThinkBook log). Values are whole °C, not the documented 1/10 K. **Not checked yet**: that it survives a reboot (another project lost the class after one), and the Allow button on a PC still locked. AMD and PCs without Intel DTT: hidden. PawnIO would cover them but is a kernel driver + admin service: no |
 | Codex: **read-only**, no token refresh (v1) | Access token ~1h; refreshing could rotate the refresh token and sign Codex CLI out |
 | Codex fallback: last `rate_limits` event in session logs, shown dimmed | Numbers only move while Codex is in use anyway |
 | Label windows by **length**, not position | OpenAI has switched the 5h window off before |
@@ -362,7 +363,7 @@ Design through the existing Relief Map / Paper system (`DESIGN.md`); run the imp
 
 - Don't refresh or rewrite Codex's `auth.json`.
 - Don't bring back the upstream updater as-is.
-- Don't add CPU temperature / kernel drivers.
+- No kernel drivers or services. CPU temperature only by the route in §3.
 - Clean up deletes only what a marker proves is rebuildable or a known cache path (Phase F.8); everything else is show-only. No RAM "cleaning".
 - Keep upstream's MIT `LICENSE` and the attribution in README.
 - No telemetry; only `api.anthropic.com`, `platform.claude.com`, `chatgpt.com` are contacted.

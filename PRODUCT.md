@@ -23,7 +23,7 @@ A single native exe that lives inside the taskbar itself (not a tray icon, not a
 - The widget sits in the taskbar beside the tray; hover shows a tooltip with reset times and details; click opens the provider's usage page, Task Manager or This PC.
 - Right-click menu: Show (sections on/off), Accounts (add/remove Claude Code or Codex folders), Settings…, Refresh now, usage pages, Exit.
 - Settings window (`headroom.exe --settings`), a separate process. Settings live in `HKCU\Software\Headroom`; each change is written there and the widget redraws at once.
-- Sections, left to right: Claude, Codex, RAM, CPU, Drives. Each has its own look: remaining or used, labels, icon, usage rings, numbers inside the rings. Claude: 5-hour / Weekly / Fable limits and an icon choice (asterisk, pixel creature, none). Codex: 5-hour / Weekly. Drives: which internal drives (up to three fit on the taskbar). General: font size, icon size, update interval (1–30 min), accounts per column, rolling numbers, left side of the taskbar, Start with Windows.
+- Sections, left to right: Claude, Codex, RAM, CPU, CPU temperature, GPU temperature, Drives. Each has its own look: remaining or used, labels, icon, usage rings, numbers inside the rings. Claude: 5-hour / Weekly / Fable limits and an icon choice (asterisk, pixel creature, none). Codex: 5-hour / Weekly. Drives: which internal drives (up to three fit on the taskbar). General: font size, icon size, update interval (1–30 min), accounts per column, rolling numbers, left side of the taskbar, Start with Windows.
 - Taskbar light or dark follows Windows; vertical taskbars get a stacked layout.
 
 ## Capabilities and Constraints
@@ -31,7 +31,7 @@ A single native exe that lives inside the taskbar itself (not a tray icon, not a
 - One exe, no runtime dependencies, MIT licence. Slint under its royalty-free licence (badge in README).
 - Values turn orange above 75% and red above 95%, matching Claude Code.
 - Usage endpoints are not public APIs; numbers can be missing (`–`) or stale (dimmed).
-- Don't refresh Codex tokens, don't add a self-updater, don't add CPU temperature.
+- Don't refresh Codex tokens, don't add a self-updater, don't add kernel drivers or services (CPU temperature comes from Intel's own driver, after a one-time permission).
 - The settings preview may only show sample numbers for Claude and Codex (it never fetches); RAM, CPU and drives are real.
 
 ## Brand Commitments
